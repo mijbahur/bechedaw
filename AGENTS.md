@@ -30,17 +30,17 @@ Use only scripts that exist in `package.json`. Do not invent commands. After a c
 - Missing state in Figma (loading, empty, error, hover)? Build it from existing shared components. Do not invent a new style.
 
 ## Reuse first (most important rule)
-Before creating any UI, search `components/` and `hooks/`. If something similar exists, extend it with a prop. Build a new one only if nothing fits, and make it reusable from the start (typed props, no hardcoded text, no role-specific logic inside).
-- `components/ui/`: shadcn primitives only (Button, Input, Dialog, Select, Table, Badge, Skeleton, Sheet...). One button style set across the site.
-- `components/shared/` (build once, reuse everywhere):
+Before creating any UI, search `src/components/` and `src/hooks/`. If something similar exists, extend it with a prop. Build a new one only if nothing fits, and make it reusable from the start (typed props, no hardcoded text, no role-specific logic inside).
+- `src/components/ui/`: shadcn primitives only (Button, Input, Dialog, Select, Table, Badge, Skeleton, Sheet...). One button style set across the site.
+- `src/components/shared/` (build once, reuse everywhere):
   `ListingCard`, `CategoryCard`, `StatCard`, `DataTable` (search, filter, sort, pagination, responsive), `StatusBadge`, `ConfirmDialog`, `EmptyState`, `ErrorState`, `PageHeader`, `FormField`, `ImageUploader`, `Pagination`, `RatingStars`, `ChartCard`, `SectionHeading`.
-- `components/layout/`: `Navbar`, `Footer`, `DashboardShell` (sidebar + header + profile). One shell for all three dashboards, driven by a nav config per role. Do not copy the shell per role.
+- `src/components/layout/`: `Navbar`, `Footer`, `DashboardShell` (sidebar + header + profile). One shell for all three dashboards, driven by a nav config per role. Do not copy the shell per role.
 - Skeleton variants live next to their components. Every data view gets loading, empty and error states from these shared pieces.
 - Equal-size cards and grids; consistent radius, shadow and spacing from tokens only.
 - Repeated JSX (3+ times) or repeated fetch logic becomes a component or hook in the same change.
 
 ## Data and auth
-- All API calls go through `lib/api.ts` (adds the Bearer token). One typed hook per resource using TanStack Query; no ad-hoc `fetch` in components.
+- All API calls go through `src/lib/api.ts` (adds the Bearer token). One typed hook per resource using TanStack Query; no ad-hoc `fetch` in components.
 - The browser calls `/api/*` only; `next.config` rewrites it to `API_URL`. No CORS workarounds.
 - Types come from shared Zod schemas / API types. Do not hand-duplicate response types.
 - Proxy/middleware redirects are only a UX filter. Dashboard layouts check the role, and the API is the real gate.
