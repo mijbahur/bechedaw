@@ -16,15 +16,19 @@ If Figma and `docs/` disagree on behavior, `docs/` wins; on visuals, Figma wins.
 | `muted` | `#566A62` | secondary text, placeholders, helper text |
 | `green` (primary) | `#087F5B` | primary buttons, links, active nav, focus ring, eyebrows |
 | `forest` | `#064E3B` | brand dark: hero and footer backgrounds, logo, prices, secondary button text |
+| `forest-muted` | `#B8DCD1` | footer copyright and secondary text on forest backgrounds |
 | `amber` | `#F5A623` | accent only (highlights, rating stars, small marks). Never as text on white (2.0:1) |
 | `pale` | `#E4F4EC` | selected/saved states, success tint, positive badge |
 | `paper` | `#F8FAF9` | page background, search field background |
 | `line` | `#E5ECE8` | borders, dividers, disabled fill, neutral badge |
 | `white` | `#FFFFFF` | cards, navbar, sidebar, inputs |
 Status tints (from the component set): `pending-bg #FFF0D5` / text `#714800`; `danger #A5293D` / `danger-bg #FCE8EA`.
-Seen in frames but not named tokens (use sparingly, confirm before relying on them): `#0B6B51` (likely primary hover), `#43A685` (chart/accent green), `#AADCCB`, `#A7DBC9` and `#B8DCD1` (light text on forest), `#444444` (likely image placeholder).
+Seen in frames but not named tokens (use sparingly, confirm before relying on them): `#0B6B51` (likely primary hover), `#43A685` (chart/accent green), `#AADCCB`, `#A7DBC9`, `#444444` (likely image placeholder).
 
 Contrast (WCAG): ink/white 14.9; muted/white 5.8; white/green 5.0; green/white 5.0; white/forest 9.7; forest/pale 8.5; danger/danger-bg 6.0; `#B8DCD1`/forest 6.6. Watch: **green on pale is 4.4:1**, so use forest for small text on pale (as Figma's selected nav does).
+
+## Dark mode
+The marketplace navbar provides a theme toggle, backed by `next-themes` and the `.dark` class. The dark palette uses forest `#064E3B` for the page background, ink `#172B26` for cards and controls, white foreground text, pale `#E4F4EC` primary actions, and light green `#AADCCB` for secondary text and focus rings. Use semantic theme tokens so components respond to the selected theme.
 
 ```css
 :root {
@@ -36,7 +40,7 @@ Contrast (WCAG): ink/white 14.9; muted/white 5.8; white/green 5.0; green/white 5
   --accent:#E4F4EC; --accent-foreground:#064E3B;
   --border:#E5ECE8; --input:#E5ECE8; --ring:#087F5B;
   --destructive:#A5293D; --destructive-foreground:#FFFFFF;
-  --brand-forest:#064E3B; --brand-amber:#F5A623;
+  --brand-forest:#064E3B; --brand-forest-muted:#B8DCD1; --brand-amber:#F5A623;
   --warning-bg:#FFF0D5; --warning-fg:#714800; --danger-bg:#FCE8EA;
   --radius:8px;
 }
@@ -94,7 +98,7 @@ Figma line-height is "100%" (font default), so use normal leading for body and t
 | 06 Admin | Overview; Manage users; User details and order history; Manage sellers; Review seller application; Manage listings; Review listing; Manage categories; Add category; Edit category; Manage orders; Order and refund details; Manage transactions; Manage reviews |
 | 07 AI assistant | Welcome; Recommendations; FAQ; Loading; Error |
 | 08 System states | 404; 403; Listings loading; No listings found; Form validation; Listing submitted; Delete listing confirmation; Notifications |
-Status: none built yet. Mark a page "built" here when done.
+Status: shared Navbar and Footer built; public pages not built yet. Mark a page "built" here when done.
 
 ## Assets
 The .fig bundles about a dozen large product/hero photos (1.5-2.7 MB each). Export and compress what you need (WebP, under 200 KB) and host on Cloudinary or `/public`; never ship the originals.
