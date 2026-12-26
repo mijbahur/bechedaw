@@ -98,7 +98,7 @@ Figma line-height is "100%" (font default), so use normal leading for body and t
 | 06 Admin | Overview; Manage users; User details and order history; Manage sellers; Review seller application; Manage listings; Review listing; Manage categories; Add category; Edit category; Manage orders; Order and refund details; Manage transactions; Manage reviews |
 | 07 AI assistant | Welcome; Recommendations; FAQ; Loading; Error |
 | 08 System states | 404; 403; Listings loading; No listings found; Form validation; Listing submitted; Delete listing confirmation; Notifications |
-Status: shared Navbar and Footer built; public pages not built yet. Mark a page "built" here when done.
+Status: shared Navbar and Footer, Sign in, and Register built; remaining pages not built yet. Mark a page "built" here when done.
 
 ## Assets
 The .fig bundles about a dozen large product/hero photos (1.5-2.7 MB each). Export and compress what you need (WebP, under 200 KB) and host on Cloudinary or `/public`; never ship the originals.

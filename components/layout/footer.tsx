@@ -1,6 +1,7 @@
 import { ArrowRight, X } from "lucide-react"
 import Link from "next/link"
 import { BrandLogo } from "@/components/shared/brand-logo"
+import { Button } from "@/components/ui/button"
 
 const exploreLinks = [
   { label: "Home", href: "/" },
@@ -83,14 +84,16 @@ export function Footer() {
               disabled
               className="h-10 min-w-0 flex-1 rounded-lg border border-white/20 bg-white/10 px-3 text-sm text-white placeholder:text-pale/70 disabled:cursor-not-allowed"
             />
-            <button
+            <Button
               type="button"
               disabled
+              variant="secondary"
+              size="icon"
               aria-label="Newsletter signup coming soon"
-              className="inline-flex size-10 shrink-0 items-center justify-center rounded-lg bg-white text-brand-forest disabled:cursor-not-allowed disabled:opacity-70"
+              className="size-10 shrink-0 rounded-lg bg-white text-brand-forest disabled:cursor-not-allowed disabled:opacity-70"
             >
               <ArrowRight aria-hidden="true" size={17} />
-            </button>
+            </Button>
           </div>
         </div>
       </div>

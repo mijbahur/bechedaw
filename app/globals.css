@@ -25,6 +25,7 @@
     --color-border: var(--border);
     --color-brand-forest: var(--brand-forest);
     --color-brand-forest-muted: var(--brand-forest-muted);
+    --color-pale: var(--pale);
     --color-brand-amber: var(--brand-amber);
     --color-warning-bg: var(--warning-bg);
     --color-warning-fg: var(--warning-fg);
@@ -88,6 +89,7 @@
     --sidebar-ring: #087F5B;
     --brand-forest: #064E3B;
     --brand-forest-muted: #B8DCD1;
+    --pale: #E4F4EC;
     --brand-amber: #F5A623;
     --warning-bg: #FFF0D5;
     --warning-fg: #714800;
@@ -126,7 +128,7 @@
     --sidebar-accent-foreground: #FFFFFF;
     --sidebar-border: #566A62;
     --sidebar-ring: #AADCCB;
-    --brand-forest: #AADCCB;
+    --brand-forest: #064E3B;
     --brand-amber: #F5A623;
     --warning-bg: #FFF0D5;
     --warning-fg: #714800;
@@ -142,5 +144,8 @@
     }
   html {
     @apply font-sans;
+    }
+  button:not(:disabled) {
+    cursor: pointer;
     }
 }

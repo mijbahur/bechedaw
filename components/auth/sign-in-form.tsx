@@ -1,0 +1,48 @@
+"use client"
+
+import Link from "next/link"
+import type { FormEvent } from "react"
+import { AuthDivider, AuthSubmitButton, GoogleButton } from "@/components/auth/auth-form-parts"
+import { AuthField, PasswordField } from "@/components/auth/auth-fields"
+
+export function SignInForm() {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+  }
+
+  return (
+    <div>
+      <div className="mb-7 text-center">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          Welcome back.
+        </h1>
+        <p className="mt-2 text-sm leading-6 text-muted-foreground">
+          Sign in to find your next good thing.
+        </p>
+      </div>
+
+      <GoogleButton />
+      <AuthDivider />
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <AuthField
+          id="signin-email"
+          label="Email address"
+          name="email"
+          type="email"
+          placeholder="you@example.com"
+          autoComplete="email"
+        />
+        <PasswordField id="signin-password" autoComplete="current-password" />
+        <AuthSubmitButton>Sign in</AuthSubmitButton>
+      </form>
+
+      <p className="mt-6 text-center text-sm text-muted-foreground">
+        New to Bechedaw?{" "}
+        <Link href="/register" className="font-semibold text-primary hover:underline">
+          Create an account
+        </Link>
+      </p>
+    </div>
+  )
+}

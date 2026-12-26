@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useState } from "react"
 import { BrandLogo } from "@/components/shared/brand-logo"
+import { Button } from "@/components/ui/button"
 
 const links = [
   { label: "Home", href: "/" },
@@ -25,16 +26,18 @@ function ThemeToggle({
   const label = isDark ? "Switch to light mode" : "Switch to dark mode"
 
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       aria-label={label}
       aria-pressed={isDark}
       title={label}
       onClick={onToggle}
-      className="inline-flex size-8 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+      className="size-8 rounded-lg text-foreground hover:bg-muted"
     >
       {isDark ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
-    </button>
+    </Button>
   )
 }
 
@@ -109,16 +112,18 @@ export function Navbar() {
             isDark={isDark}
             onToggle={() => setTheme(isDark ? "light" : "dark")}
           />
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon"
             aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
             onClick={() => setMenuOpen(!menuOpen)}
-            className="inline-flex size-9 items-center justify-center rounded-lg text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+            className="size-9 rounded-lg text-foreground hover:bg-muted"
           >
             {menuOpen ? <X aria-hidden="true" size={20} /> : <Menu aria-hidden="true" size={20} />}
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -156,7 +161,9 @@ export function Navbar() {
                   aria-current={isActive ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={`rounded-lg px-3 py-2.5 text-sm font-semibold ${
-                    isActive ? "bg-muted text-brand-forest" : "text-foreground hover:bg-background"
+                    isActive
+                      ? "bg-muted text-brand-forest dark:text-brand-forest-muted"
+                      : "text-foreground hover:bg-background"
                   }`}
                 >
                   {label}

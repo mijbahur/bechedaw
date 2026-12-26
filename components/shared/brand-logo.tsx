@@ -7,7 +7,7 @@ export function BrandLogo({ inverse = false }: { inverse?: boolean }) {
       href="/"
       aria-label="Bechedaw.com home"
       className={`inline-flex shrink-0 items-center gap-1.5 text-[15px] font-bold ${
-        inverse ? "text-white" : "text-brand-forest"
+        inverse ? "text-white" : "text-brand-forest dark:text-brand-forest-muted"
       }`}
     >
       <span
