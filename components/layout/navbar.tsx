@@ -5,8 +5,10 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import { useState } from "react"
+import { AccountMenu } from "@/components/layout/account-menu"
 import { BrandLogo } from "@/components/shared/brand-logo"
 import { Button } from "@/components/ui/button"
+import { useSession } from "@/lib/auth-client"
 
 const links = [
   { label: "Home", href: "/" },
@@ -45,6 +47,7 @@ export function Navbar() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const { resolvedTheme, setTheme } = useTheme()
+  const { data: session, isPending } = useSession()
   const isDark = resolvedTheme === "dark"
 
   return (
@@ -89,18 +92,26 @@ export function Navbar() {
               className="h-9 w-36.25 rounded-lg border-0 bg-background pr-2 pl-8 text-[11px] text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring lg:w-41.75"
             />
           </form>
-          <Link
-            href="/login"
-            className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-white px-3 text-[12px] font-semibold text-foreground transition-colors hover:bg-background"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/register"
-            className="inline-flex h-8 items-center justify-center rounded-lg bg-primary px-3 text-[12px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Register
-          </Link>
+          {isPending ? (
+            <span aria-hidden="true" className="size-9 animate-pulse rounded-full bg-muted" />
+          ) : session?.user ? (
+            <AccountMenu user={session.user} />
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="inline-flex h-8 items-center justify-center rounded-lg border border-border bg-white px-3 text-[12px] font-semibold text-foreground transition-colors hover:bg-background"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex h-8 items-center justify-center rounded-lg bg-primary px-3 text-[12px] font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                Register
+              </Link>
+            </>
+          )}
           <ThemeToggle
             isDark={isDark}
             onToggle={() => setTheme(isDark ? "light" : "dark")}
@@ -112,6 +123,7 @@ export function Navbar() {
             isDark={isDark}
             onToggle={() => setTheme(isDark ? "light" : "dark")}
           />
+          {session?.user && <AccountMenu user={session.user} />}
           <Button
             type="button"
             variant="ghost"
@@ -171,22 +183,24 @@ export function Navbar() {
               )
             })}
           </div>
-          <div className="mt-4 flex gap-3 border-t border-border pt-4">
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold text-foreground"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/register"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
-            >
-              Register
-            </Link>
-          </div>
+          {!isPending && !session?.user && (
+            <div className="mt-4 flex gap-3 border-t border-border pt-4">
+              <Link
+                href="/login"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-border bg-card text-sm font-semibold text-foreground"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/register"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground"
+              >
+                Register
+              </Link>
+            </div>
+          )}
         </nav>
       )}
     </header>
