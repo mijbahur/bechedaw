@@ -1,11 +1,11 @@
 "use client"
 
-import { Menu, Moon, Search, Sun, X } from "lucide-react"
+import { Menu, Search, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useTheme } from "next-themes"
 import { useState } from "react"
 import { AccountMenu } from "@/components/layout/account-menu"
+import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { BrandLogo } from "@/components/shared/brand-logo"
 import { Button } from "@/components/ui/button"
 import { useSession } from "@/lib/auth-client"
@@ -18,37 +18,10 @@ const links = [
   { label: "Contact", href: "/contact" },
 ]
 
-function ThemeToggle({
-  isDark,
-  onToggle,
-}: {
-  isDark: boolean
-  onToggle: () => void
-}) {
-  const label = isDark ? "Switch to light mode" : "Switch to dark mode"
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      aria-pressed={isDark}
-      title={label}
-      onClick={onToggle}
-      className="size-8 rounded-lg text-foreground hover:bg-muted"
-    >
-      {isDark ? <Sun aria-hidden="true" size={16} /> : <Moon aria-hidden="true" size={16} />}
-    </Button>
-  )
-}
-
 export function Navbar() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
-  const { resolvedTheme, setTheme } = useTheme()
   const { data: session, isPending } = useSession()
-  const isDark = resolvedTheme === "dark"
 
   return (
     <header className="border-b border-border bg-card">
@@ -112,17 +85,11 @@ export function Navbar() {
               </Link>
             </>
           )}
-          <ThemeToggle
-            isDark={isDark}
-            onToggle={() => setTheme(isDark ? "light" : "dark")}
-          />
+          <ThemeToggle />
         </div>
 
         <div className="flex items-center gap-1 md:hidden">
-          <ThemeToggle
-            isDark={isDark}
-            onToggle={() => setTheme(isDark ? "light" : "dark")}
-          />
+          <ThemeToggle />
           {session?.user && <AccountMenu user={session.user} />}
           <Button
             type="button"

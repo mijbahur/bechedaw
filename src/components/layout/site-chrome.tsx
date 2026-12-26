@@ -7,13 +7,18 @@ import { Navbar } from "@/components/layout/navbar"
 
 export function SiteChrome({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  const isAuthPage = pathname === "/login" || pathname === "/register"
+  const isAuthPage =
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/auth/callback"
+  const isDashboardPage =
+    pathname === "/dashboard" || pathname.startsWith("/dashboard/")
 
   return (
     <>
-      {!isAuthPage && <Navbar />}
+      {!isAuthPage && !isDashboardPage && <Navbar />}
       {children}
-      {!isAuthPage && <Footer />}
+      {!isAuthPage && !isDashboardPage && <Footer />}
     </>
   )
 }

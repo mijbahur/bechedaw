@@ -15,8 +15,8 @@ export function GoogleButton() {
 
     try {
       const result = await signIn.social({
-          provider: "google",
-          callbackURL: window.location.origin,
+        provider: "google",
+        callbackURL: new URL("/auth/callback", window.location.origin).toString(),
       })
 
       if (result.error) {

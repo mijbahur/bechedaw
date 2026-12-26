@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { LayoutDashboard, LogOut, UserRound } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { getDashboardPath, isRole } from "@/lib/constants"
 import { signOut, useSession } from "@/lib/auth-client"
 
 type AccountUser = NonNullable<ReturnType<typeof useSession>["data"]>["user"]
@@ -38,6 +39,7 @@ export function AccountMenu({ user }: { user: AccountUser }) {
   const role = user.role
     ? `${user.role.charAt(0).toUpperCase()}${user.role.slice(1)}`
     : "User"
+  const dashboardHref = isRole(user.role) ? getDashboardPath(user.role) : "/dashboard"
 
   async function handleSignOut() {
     setError("")
@@ -72,7 +74,7 @@ export function AccountMenu({ user }: { user: AccountUser }) {
         </div>
         <nav aria-label="Account" className="border-t border-border py-1.5">
           <Link
-            href="/dashboard"
+            href={dashboardHref}
             className="flex items-center gap-2.5 px-3 py-2 text-sm transition-colors hover:bg-muted"
           >
             <LayoutDashboard aria-hidden="true" size={16} />
