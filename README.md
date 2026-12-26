@@ -21,13 +21,13 @@ Home with featured listings and categories, advanced search/filter/sort/paginati
 ## Setup
 ```bash
 npm install
-cp .env.example .env.local   # fill in values
+Copy-Item .env.example .env.local
 npm run dev
 ```
 Use only scripts that exist in `package.json`.
 
 ## Environment variables
-`API_URL` (server-side rewrite target), `NEXT_PUBLIC_APP_URL`. Only `NEXT_PUBLIC_*` values reach the browser. No secrets here.
+`API_URL` is the server-side API origin used to proxy Better Auth requests. `NEXT_PUBLIC_BETTER_AUTH_URL` is the public origin where the auth endpoints are exposed. Set it to the same value as the API's `BETTER_AUTH_URL`; it is public and must not contain secrets.
 
 ## Docs
 See `docs/` (API design, business rules, design system).

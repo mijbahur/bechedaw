@@ -1,13 +1,43 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import type { FormEvent } from "react"
+import { useState } from "react"
 import { AuthDivider, AuthSubmitButton, GoogleButton } from "@/components/auth/auth-form-parts"
 import { AuthField, PasswordField } from "@/components/auth/auth-fields"
+import { signIn } from "@/lib/auth-client"
 
 export function SignInForm() {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const router = useRouter()
+  const [error, setError] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError("")
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+
+    try {
+      const result = await signIn.email({
+        email: String(formData.get("email")),
+        password: String(formData.get("password")),
+      })
+
+      if (result.error) {
+        setError(result.error.message ?? "Could not sign in. Check your credentials.")
+        return
+      }
+
+      router.replace("/")
+      router.refresh()
+    } catch {
+      setError("Could not connect to the server. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -32,9 +62,21 @@ export function SignInForm() {
           type="email"
           placeholder="you@example.com"
           autoComplete="email"
+          required
         />
-        <PasswordField id="signin-password" autoComplete="current-password" />
-        <AuthSubmitButton>Sign in</AuthSubmitButton>
+        <PasswordField
+          id="signin-password"
+          autoComplete="current-password"
+          required
+        />
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        <AuthSubmitButton type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Signing in..." : "Sign in"}
+        </AuthSubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

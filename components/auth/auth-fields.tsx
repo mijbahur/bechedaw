@@ -11,6 +11,7 @@ type AuthFieldProps = {
   type?: string
   placeholder: string
   autoComplete?: string
+  required?: boolean
 }
 
 const inputClassName =
@@ -23,6 +24,7 @@ export function AuthField({
   type = "text",
   placeholder,
   autoComplete,
+  required,
 }: AuthFieldProps) {
   return (
     <div className="space-y-1.5">
@@ -35,6 +37,7 @@ export function AuthField({
         type={type}
         placeholder={placeholder}
         autoComplete={autoComplete}
+        required={required}
         className={inputClassName}
       />
     </div>
@@ -45,10 +48,14 @@ export function PasswordField({
   id,
   label = "Password",
   autoComplete,
+  required = false,
+  minLength,
 }: {
   id: string
   label?: string
   autoComplete: string
+  required?: boolean
+  minLength?: number
 }) {
   const [visible, setVisible] = useState(false)
 
@@ -64,6 +71,8 @@ export function PasswordField({
           type={visible ? "text" : "password"}
           placeholder="Enter your password"
           autoComplete={autoComplete}
+          required={required}
+          minLength={minLength}
           className={`${inputClassName} pr-11`}
         />
         <Button

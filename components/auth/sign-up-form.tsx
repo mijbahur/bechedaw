@@ -2,12 +2,58 @@
 
 import Link from "next/link"
 import type { FormEvent } from "react"
+import { useState } from "react"
 import { AuthDivider, AuthSubmitButton, GoogleButton } from "@/components/auth/auth-form-parts"
 import { AuthField, PasswordField } from "@/components/auth/auth-fields"
 
+type SignUpResponse = {
+  message?: string
+  error?: { message?: string }
+}
+
 export function SignUpForm() {
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  const [error, setError] = useState("")
+  const [success, setSuccess] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    setError("")
+    setSuccess("")
+    setIsSubmitting(true)
+
+    const formData = new FormData(event.currentTarget)
+    const accountType = formData.get("role") === "sell" ? "seller" : "user"
+
+    try {
+      const response = await fetch("/api/auth/sign-up/email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          name: formData.get("name"),
+          email: formData.get("email"),
+          password: formData.get("password"),
+          accountType,
+        }),
+      })
+      const result = (await response.json()) as SignUpResponse
+
+      if (!response.ok) {
+        setError(result.message ?? result.error?.message ?? "Could not create your account.")
+        return
+      }
+
+      setSuccess(
+        accountType === "seller"
+          ? "Your account is ready. Seller approval is pending."
+          : "Your account is ready.",
+      )
+    } catch {
+      setError("Could not connect to the server. Please try again.")
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -22,6 +68,9 @@ export function SignUpForm() {
       </div>
 
       <GoogleButton />
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        Google signup creates a buyer account. Use email to register as a seller.
+      </p>
       <AuthDivider />
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -58,6 +107,7 @@ export function SignUpForm() {
           name="name"
           placeholder="Your full name"
           autoComplete="name"
+          required
         />
         <AuthField
           id="signup-email"
@@ -66,14 +116,32 @@ export function SignUpForm() {
           type="email"
           placeholder="you@example.com"
           autoComplete="email"
+          required
         />
         <div>
-          <PasswordField id="signup-password" autoComplete="new-password" />
+          <PasswordField
+            id="signup-password"
+            autoComplete="new-password"
+            required
+            minLength={6}
+          />
           <p className="mt-1.5 text-xs text-muted-foreground">
             At least 6 characters, including uppercase and lowercase letters.
           </p>
         </div>
-        <AuthSubmitButton>Create account</AuthSubmitButton>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
+        )}
+        {success && (
+          <p role="status" className="text-sm text-primary">
+            {success}
+          </p>
+        )}
+        <AuthSubmitButton type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "Creating account..." : "Create account"}
+        </AuthSubmitButton>
       </form>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
