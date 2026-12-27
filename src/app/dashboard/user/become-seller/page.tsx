@@ -2,10 +2,10 @@ import Link from "next/link"
 import { CheckCircle2, Clock3, XCircle } from "lucide-react"
 import { SellerApplicationForm } from "@/components/dashboard/seller-application-form"
 import { getMySellerApplication } from "@/lib/api/seller-applications"
-import { requireRole } from "@/lib/core/server"
+import { requireSellerApplicationAccess } from "@/lib/core/server"
 
 export default async function BecomeSellerPage() {
-  await requireRole("user")
+  await requireSellerApplicationAccess()
   const application = await getMySellerApplication()
 
   return (

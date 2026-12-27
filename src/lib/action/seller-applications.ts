@@ -2,19 +2,19 @@
 
 import { revalidatePath } from "next/cache"
 import { requestDocumentUploadSignature, postSellerApplication } from "@/lib/api/seller-applications"
-import { requireRole } from "@/lib/core/server"
+import { requireSellerApplicationAccess } from "@/lib/core/server"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
 export async function createSellerDocumentUploadSignature() {
-  await requireRole("user")
+  await requireSellerApplicationAccess()
   return requestDocumentUploadSignature()
 }
 
 export async function submitSellerApplication(input: unknown) {
-  await requireRole("user")
+  await requireSellerApplicationAccess()
 
   if (
     !isRecord(input) ||

@@ -10,6 +10,7 @@ type ServerSession = {
     user: {
         id: string;
         role?: string;
+        sellerStatus?: "pending" | "approved" | "rejected" | "suspended" | null;
     };
 };
 
@@ -59,6 +60,13 @@ export const getSession = async (): Promise<ServerSession | null> => {
         user: {
             id: result.user.id,
             ...(typeof result.user.role === "string" ? { role: result.user.role } : {}),
+            ...(result.user.sellerStatus === null ||
+            result.user.sellerStatus === "pending" ||
+            result.user.sellerStatus === "approved" ||
+            result.user.sellerStatus === "rejected" ||
+            result.user.sellerStatus === "suspended"
+                ? { sellerStatus: result.user.sellerStatus }
+                : {}),
         },
     };
 };
@@ -147,5 +155,28 @@ export const requireRole = async (role: string) => {
     if (!session || session?.user.role !== role) {
         redirect("/unauthorized");
     }
+    return session;
+};
+
+export const requireApprovedSeller = async () => {
+    const session = await requireRole("seller");
+    if (session.user.sellerStatus !== "approved") {
+        redirect("/dashboard/seller");
+    }
+    return session;
+};
+
+export const requireSellerApplicationAccess = async () => {
+    const session = await getSession();
+    const canApply =
+        session?.user.role === "user" ||
+        (session?.user.role === "seller" &&
+            (session.user.sellerStatus === "pending" ||
+                session.user.sellerStatus === "rejected"));
+
+    if (!session || !canApply) {
+        redirect("/unauthorized");
+    }
+
     return session;
 };

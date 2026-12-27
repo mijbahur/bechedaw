@@ -39,7 +39,17 @@ export default function DashboardLayout({
     }
 
     const routeRole = pathname.split("/")[2]
-    if (isRole(routeRole) && routeRole !== session.user.role) {
+    const canAccessSellerApplication =
+      pathname === "/dashboard/user/become-seller" &&
+      session.user.role === "seller" &&
+      (session.user.sellerStatus === "pending" ||
+        session.user.sellerStatus === "rejected")
+
+    if (
+      isRole(routeRole) &&
+      routeRole !== session.user.role &&
+      !canAccessSellerApplication
+    ) {
       router.replace(getDashboardPath(session.user.role))
     }
   }, [isPending, pathname, router, session])
