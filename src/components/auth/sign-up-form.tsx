@@ -5,6 +5,7 @@ import type { FormEvent } from "react"
 import { useState } from "react"
 import { AuthDivider, AuthSubmitButton, GoogleButton } from "@/components/auth/auth-form-parts"
 import { AuthField, PasswordField } from "@/components/auth/auth-fields"
+import { toast } from "sonner"
 
 type SignUpResponse = {
   message?: string
@@ -40,17 +41,25 @@ export function SignUpForm() {
       const result = (await response.json()) as SignUpResponse
 
       if (!response.ok) {
-        setError(result.message ?? result.error?.message ?? "Could not create your account.")
+        const message =
+          result.message ??
+          result.error?.message ??
+          "Could not create your account."
+        setError(message)
+        toast.error(message)
         return
       }
 
-      setSuccess(
+      const message =
         accountType === "seller"
           ? "Your account is ready. Seller approval is pending."
-          : "Your account is ready.",
-      )
+          : "Your account is ready."
+      setSuccess(message)
+      toast.success(message)
     } catch {
-      setError("Could not connect to the server. Please try again.")
+      const message = "Could not connect to the server. Please try again."
+      setError(message)
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }

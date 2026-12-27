@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState, useTransition } from "react"
+import { toast } from "sonner"
 import { Button, buttonVariants } from "@/components/ui/button"
 import {
   AlertDialog,
@@ -37,14 +38,16 @@ export function SellerListingActions({
     startTransition(async () => {
       try {
         await removeSellerListing(listing.id)
+        toast.success("Listing deleted successfully.")
         setOpen(false)
         router.refresh()
       } catch (deleteError) {
-        setError(
+        const message =
           deleteError instanceof Error
             ? deleteError.message
-            : "Could not delete this listing. Please try again.",
-        )
+            : "Could not delete this listing. Please try again."
+        setError(message)
+        toast.error(message)
       }
     })
   }

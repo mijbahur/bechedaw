@@ -2,6 +2,7 @@ import { Geist, Geist_Mono } from "next/font/google"
 
 import "./globals.css"
 import { SiteChrome } from "@/components/layout/site-chrome"
+import { Toaster } from "@/components/ui/sonner"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils";
 
@@ -26,6 +27,7 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <SiteChrome>{children}</SiteChrome>
+          <Toaster richColors position="bottom-right" closeButton />
         </ThemeProvider>
       </body>
     </html>

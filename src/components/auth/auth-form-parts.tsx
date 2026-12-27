@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react"
 import { useState } from "react"
 import { signIn } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
 export function GoogleButton() {
   const [error, setError] = useState("")
@@ -20,10 +21,15 @@ export function GoogleButton() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? "Could not start Google sign-in.")
+        const message =
+          result.error.message ?? "Could not start Google sign-in."
+        setError(message)
+        toast.error(message)
       }
     } catch {
-      setError("Could not connect to the server. Please try again.")
+      const message = "Could not connect to the server. Please try again."
+      setError(message)
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }

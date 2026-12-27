@@ -7,6 +7,7 @@ import { useState } from "react"
 import { AuthDivider, AuthSubmitButton, GoogleButton } from "@/components/auth/auth-form-parts"
 import { AuthField, PasswordField } from "@/components/auth/auth-fields"
 import { signIn } from "@/lib/auth-client"
+import { toast } from "sonner"
 
 export function SignInForm() {
   const router = useRouter()
@@ -27,14 +28,20 @@ export function SignInForm() {
       })
 
       if (result.error) {
-        setError(result.error.message ?? "Could not sign in. Check your credentials.")
+        const message =
+          result.error.message ?? "Could not sign in. Check your credentials."
+        setError(message)
+        toast.error(message)
         return
       }
 
+      toast.success("Signed in successfully.")
       router.replace("/")
       router.refresh()
     } catch {
-      setError("Could not connect to the server. Please try again.")
+      const message = "Could not connect to the server. Please try again."
+      setError(message)
+      toast.error(message)
     } finally {
       setIsSubmitting(false)
     }

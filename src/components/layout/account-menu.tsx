@@ -7,6 +7,7 @@ import { LayoutDashboard, LogOut, UserRound } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { getDashboardPath, isRole } from "@/lib/constants"
 import { signOut, useSession } from "@/lib/auth-client"
+import { toast } from "sonner"
 
 type AccountUser = NonNullable<ReturnType<typeof useSession>["data"]>["user"]
 
@@ -46,13 +47,19 @@ export function AccountMenu({ user }: { user: AccountUser }) {
     try {
       const result = await signOut()
       if (result.error) {
-        setError(result.error.message ?? "Could not log out. Please try again.")
+        const message =
+          result.error.message ?? "Could not log out. Please try again."
+        setError(message)
+        toast.error(message)
         return
       }
+      toast.success("Logged out successfully.")
       router.replace("/login")
       router.refresh()
     } catch {
-      setError("Could not connect to the server. Please try again.")
+      const message = "Could not connect to the server. Please try again."
+      setError(message)
+      toast.error(message)
     }
   }
 

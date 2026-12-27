@@ -7,6 +7,7 @@ import {
   submitSellerApplication,
 } from "@/lib/action/seller-applications"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
 
 type CloudinaryUploadResponse = {
   secure_url?: string
@@ -20,6 +21,11 @@ export function SellerApplicationForm() {
   const [error, setError] = useState("")
   const [isPending, startTransition] = useTransition()
 
+  function reportError(message: string) {
+    setError(message)
+    toast.error(message)
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError("")
@@ -32,17 +38,17 @@ export function SellerApplicationForm() {
     const document = formData.get("document")
 
     if (!(document instanceof File) || document.size === 0) {
-      setError("Choose your NID or a supporting document.")
+      reportError("Choose your NID or a supporting document.")
       return
     }
 
     if (!["application/pdf", "image/jpeg", "image/png"].includes(document.type)) {
-      setError("Upload a PDF, JPG, or PNG document.")
+      reportError("Upload a PDF, JPG, or PNG document.")
       return
     }
 
     if (!businessName || !businessDescription) {
-      setError("Enter your business name and description.")
+      reportError("Enter your business name and description.")
       return
     }
 
@@ -86,9 +92,10 @@ export function SellerApplicationForm() {
         })
 
         formRef.current?.reset()
+        toast.success("Seller application submitted successfully.")
         router.refresh()
       } catch (submissionError) {
-        setError(
+        reportError(
           submissionError instanceof Error
             ? submissionError.message
             : "Could not submit your application. Please try again.",

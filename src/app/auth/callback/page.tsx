@@ -1,23 +1,28 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
+import { toast } from "sonner"
 
 export default function AuthCallbackPage() {
   const router = useRouter()
   const { data: session, isPending } = useSession()
+  const didNotify = useRef(false)
 
   useEffect(() => {
-    if (isPending) {
+    if (isPending || didNotify.current) {
       return
     }
+    didNotify.current = true
 
     if (session) {
+      toast.success("Signed in successfully.")
       router.replace("/")
       return
     }
 
+    toast.error("Could not complete sign in. Please try again.")
     router.replace("/login")
   }, [isPending, router, session])
 

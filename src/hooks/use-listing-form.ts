@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react"
 import { useRouter } from "next/navigation"
+import { toast } from "sonner"
 import {
   createListingImageUploadSignature,
   saveSellerListing,
@@ -71,6 +72,11 @@ export function useListingForm(initialListing?: SellerListingDetails) {
   const [success, setSuccess] = useState("")
   const [isPending, startTransition] = useTransition()
 
+  function reportError(message: string) {
+    setError(message)
+    toast.error(message)
+  }
+
   function handleImageChange(event: ChangeEvent<HTMLInputElement>) {
     setImages(Array.from(event.currentTarget.files ?? []))
     setError("")
@@ -91,34 +97,34 @@ export function useListingForm(initialListing?: SellerListingDetails) {
     const location = String(formData.get("location") ?? "").trim()
 
     if (title.length < 5 || title.length > 100) {
-      setError("Title must be between 5 and 100 characters.")
+      reportError("Title must be between 5 and 100 characters.")
       return
     }
     if (description.length < 20 || description.length > 2000) {
-      setError("Description must be between 20 and 2,000 characters.")
+      reportError("Description must be between 20 and 2,000 characters.")
       return
     }
     if (!categoryId || !condition) {
-      setError("Choose a category and condition.")
+      reportError("Choose a category and condition.")
       return
     }
     if (!Number.isInteger(price) || price < 1 || price > 100_000_000) {
-      setError("Price must be a whole amount from BDT 1 to BDT 100,000,000.")
+      reportError("Price must be a whole amount from BDT 1 to BDT 100,000,000.")
       return
     }
     if (!location) {
-      setError("Enter a location.")
+      reportError("Enter a location.")
       return
     }
     if (
       (images.length === 0 && !initialListing) ||
       images.length > 6
     ) {
-      setError("Choose between 1 and 6 listing images.")
+      reportError("Choose between 1 and 6 listing images.")
       return
     }
     if (images.some((image) => !image.type.startsWith("image/"))) {
-      setError("Choose valid image files.")
+      reportError("Choose valid image files.")
       return
     }
 
@@ -138,7 +144,15 @@ export function useListingForm(initialListing?: SellerListingDetails) {
           images: listingImages,
         }
         if (initialListing) {
-          await saveSellerListing(initialListing.id, listingInput)
+          const updatedListing = await saveSellerListing(
+            initialListing.id,
+            listingInput,
+          )
+          toast.success(
+            updatedListing.status === "pending"
+              ? "Listing saved and submitted for review."
+              : "Listing updated successfully.",
+          )
           router.replace("/dashboard/seller/listings")
           return
         }
@@ -146,8 +160,9 @@ export function useListingForm(initialListing?: SellerListingDetails) {
         formRef.current?.reset()
         setImages([])
         setSuccess("Your listing was submitted for review.")
+        toast.success("Listing created successfully and sent for review.")
       } catch (submissionError) {
-        setError(
+        reportError(
           submissionError instanceof Error
             ? submissionError.message
             : "Could not submit your listing. Please try again.",
