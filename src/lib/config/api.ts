@@ -1,0 +1,14 @@
+export const apiPaths = {
+  mySellerApplication: "seller-applications/me",
+  sellerApplications: "seller-applications",
+  uploadSignature: "uploads/sign",
+}
+
+export function getApiUrl(path: string) {
+  const apiUrl = process.env.API_URL
+  if (!apiUrl) {
+    throw new Error("API_URL is not configured.")
+  }
+
+  return new URL(`api/${path.replace(/^\/+/, "")}`, `${apiUrl.replace(/\/+$/, "")}/`).toString()
+}
