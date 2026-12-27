@@ -1,5 +1,5 @@
 import "server-only"
-import { protectedMutation, readApiJson } from "@/lib/core/server"
+import { authFetch, protectedMutation, readApiJson } from "@/lib/core/server"
 import { apiPaths, getApiUrl } from "@/lib/config/api"
 
 export type ListingCategory = {
@@ -10,6 +10,22 @@ export type ListingCategory = {
 }
 
 export type ListingCondition = "new" | "like-new" | "used" | "refurbished"
+export type ListingStatus =
+  | "pending"
+  | "approved"
+  | "rejected"
+  | "sold"
+  | "suspended"
+
+export type ListingMutationInput = {
+  title: string
+  description: string
+  categoryId: string
+  condition: ListingCondition
+  price: number
+  location: string
+  images: ListingImageInput[]
+}
 
 export type ListingQuery = Partial<
   Record<
@@ -66,6 +82,11 @@ export type ListingImageInput = {
   publicId: string
 }
 
+export type SellerListingDetails = ListingMutationInput & {
+  id: string
+  status: ListingStatus
+}
+
 export type PublicListingDetails = {
   id: string
   title: string
@@ -98,6 +119,16 @@ export type SignedListingUpload = {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
+}
+
+function isListingStatus(value: unknown): value is ListingStatus {
+  return (
+    value === "pending" ||
+    value === "approved" ||
+    value === "rejected" ||
+    value === "sold" ||
+    value === "suspended"
+  )
 }
 
 function readErrorMessage(
@@ -348,4 +379,91 @@ export async function postListing(input: {
   images: ListingImageInput[]
 }) {
   return protectedMutation(getApiUrl(apiPaths.listings), "POST", input)
+}
+
+function readSellerListingDetails(value: unknown): SellerListingDetails {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== "string" ||
+    typeof value.title !== "string" ||
+    typeof value.description !== "string" ||
+    typeof value.categoryId !== "string" ||
+    !isListingCondition(value.condition) ||
+    typeof value.price !== "number" ||
+    typeof value.location !== "string" ||
+    !isListingStatus(value.status) ||
+    !Array.isArray(value.images)
+  ) {
+    throw new Error("The seller listing response was not valid.")
+  }
+
+  const images = value.images.map((image: unknown) => {
+    if (
+      !isRecord(image) ||
+      typeof image.url !== "string" ||
+      typeof image.publicId !== "string"
+    ) {
+      throw new Error("The seller listing response was not valid.")
+    }
+    return { url: image.url, publicId: image.publicId }
+  })
+
+  return {
+    id: value.id,
+    title: value.title,
+    description: value.description,
+    categoryId: value.categoryId,
+    condition: value.condition,
+    price: value.price,
+    location: value.location,
+    status: value.status,
+    images,
+  }
+}
+
+export async function getSellerListingById(
+  id: string,
+): Promise<SellerListingDetails | null> {
+  const response = await authFetch(
+    `${getApiUrl(apiPaths.sellerListings)}/${encodeURIComponent(id)}`,
+    { cache: "no-store" },
+  )
+  const result: unknown = await readApiJson(response)
+  if (response.status === 404) {
+    return null
+  }
+  if (!response.ok) {
+    throw new Error(readErrorMessage(result, "Could not load your listing."))
+  }
+  if (!isRecord(result) || !("data" in result)) {
+    throw new Error("The seller listing response was not valid.")
+  }
+  return readSellerListingDetails(result.data)
+}
+
+export async function updateSellerListingById(
+  id: string,
+  input: ListingMutationInput,
+): Promise<{ id: string; status: ListingStatus }> {
+  const result: unknown = await protectedMutation(
+    `${getApiUrl(apiPaths.sellerListings)}/${encodeURIComponent(id)}`,
+    "PATCH",
+    input,
+  )
+  if (
+    !isRecord(result) ||
+    !isRecord(result.data) ||
+    typeof result.data.id !== "string" ||
+    !isListingStatus(result.data.status)
+  ) {
+    throw new Error("The listing update response was not valid.")
+  }
+  return { id: result.data.id, status: result.data.status }
+}
+
+export async function deleteSellerListingById(id: string) {
+  return protectedMutation(
+    `${getApiUrl(apiPaths.sellerListings)}/${encodeURIComponent(id)}`,
+    "DELETE",
+  )
 }

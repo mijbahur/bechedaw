@@ -7,11 +7,16 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react"
+import { useRouter } from "next/navigation"
 import {
   createListingImageUploadSignature,
+  saveSellerListing,
   submitListing,
 } from "@/lib/action/listings"
-import type { ListingImageInput } from "@/lib/api/listings"
+import type {
+  ListingImageInput,
+  SellerListingDetails,
+} from "@/lib/api/listings"
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
@@ -58,7 +63,8 @@ async function uploadImage(file: File): Promise<ListingImageInput> {
   return { url: result.secure_url, publicId: result.public_id }
 }
 
-export function useListingForm() {
+export function useListingForm(initialListing?: SellerListingDetails) {
+  const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
   const [images, setImages] = useState<File[]>([])
   const [error, setError] = useState("")
@@ -104,7 +110,10 @@ export function useListingForm() {
       setError("Enter a location.")
       return
     }
-    if (images.length < 1 || images.length > 6) {
+    if (
+      (images.length === 0 && !initialListing) ||
+      images.length > 6
+    ) {
       setError("Choose between 1 and 6 listing images.")
       return
     }
@@ -115,21 +124,28 @@ export function useListingForm() {
 
     startTransition(async () => {
       try {
-        const uploadedImages = await Promise.all(images.map(uploadImage))
-        await submitListing({
+        const listingImages =
+          images.length > 0
+            ? await Promise.all(images.map(uploadImage))
+            : initialListing?.images ?? []
+        const listingInput = {
           title,
           description,
           categoryId,
           condition,
           price,
           location,
-          images: uploadedImages,
-        })
+          images: listingImages,
+        }
+        if (initialListing) {
+          await saveSellerListing(initialListing.id, listingInput)
+          router.replace("/dashboard/seller/listings")
+          return
+        }
+        await submitListing(listingInput)
         formRef.current?.reset()
         setImages([])
-        setSuccess(
-          "Your listing was submitted for review. It will appear in the marketplace after approval.",
-        )
+        setSuccess("Your listing was submitted for review.")
       } catch (submissionError) {
         setError(
           submissionError instanceof Error

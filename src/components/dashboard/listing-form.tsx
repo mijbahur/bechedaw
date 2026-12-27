@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -7,6 +8,7 @@ import { useListingForm } from "@/hooks/use-listing-form"
 import type {
   ListingCategory,
   ListingCondition,
+  SellerListingDetails,
 } from "@/lib/api/listings"
 
 const conditions: { value: ListingCondition; label: string }[] = [
@@ -18,8 +20,10 @@ const conditions: { value: ListingCondition; label: string }[] = [
 
 export function ListingForm({
   categories,
+  initialListing,
 }: {
   categories: ListingCategory[]
+  initialListing?: SellerListingDetails
 }) {
   const {
     formRef,
@@ -29,7 +33,7 @@ export function ListingForm({
     isPending,
     handleImageChange,
     handleSubmit,
-  } = useListingForm()
+  } = useListingForm(initialListing)
 
   return (
     <form
@@ -38,10 +42,13 @@ export function ListingForm({
       className="space-y-5 rounded-xl border border-border bg-card p-5 sm:p-7"
     >
       <div>
-        <h2 className="text-lg font-semibold">Listing details</h2>
+        <h2 className="text-lg font-semibold">
+          {initialListing ? "Edit listing details" : "Listing details"}
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Add accurate details and clear images. New listings are reviewed
-          before they appear in the marketplace.
+          {initialListing
+            ? "Update the details of your listing. Important changes may need review."
+            : "Add accurate details and clear images. New listings are reviewed before they appear in the marketplace."}
         </p>
       </div>
 
@@ -55,6 +62,7 @@ export function ListingForm({
           required
           minLength={5}
           maxLength={100}
+          defaultValue={initialListing?.title}
           className="h-11"
         />
       </div>
@@ -70,6 +78,7 @@ export function ListingForm({
           minLength={20}
           maxLength={2000}
           rows={5}
+          defaultValue={initialListing?.description}
           className="min-h-32 resize-y"
         />
       </div>
@@ -83,7 +92,7 @@ export function ListingForm({
             id="listingCategory"
             name="categoryId"
             required
-            defaultValue=""
+            defaultValue={initialListing?.categoryId ?? ""}
             className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="" disabled>
@@ -105,7 +114,7 @@ export function ListingForm({
             id="listingCondition"
             name="condition"
             required
-            defaultValue=""
+            defaultValue={initialListing?.condition ?? ""}
             className="h-11 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <option value="" disabled>
@@ -134,6 +143,7 @@ export function ListingForm({
             max={100_000_000}
             step={1}
             inputMode="numeric"
+            defaultValue={initialListing?.price}
             className="h-11"
           />
         </div>
@@ -147,6 +157,7 @@ export function ListingForm({
             name="location"
             required
             placeholder="e.g. Dhaka"
+            defaultValue={initialListing?.location}
             className="h-11"
           />
         </div>
@@ -162,13 +173,34 @@ export function ListingForm({
           type="file"
           accept="image/*"
           multiple
-          required
+          required={!initialListing}
           onChange={handleImageChange}
           className="h-auto cursor-pointer p-2 file:mr-3 file:rounded-md file:border-0 file:bg-muted file:px-3 file:py-1.5 file:text-sm file:font-medium"
         />
         <p className="text-xs text-muted-foreground">
-          Select 1 to 6 image files. They are uploaded securely before submission.
+          {initialListing
+            ? "Keep the current images, or select 1 to 6 new images to replace them."
+            : "Select 1 to 6 image files. They are uploaded securely before submission."}
         </p>
+        {initialListing && images.length === 0 && (
+          <div className="flex flex-wrap gap-3">
+            {initialListing.images.map((image) => (
+              <div
+                key={image.publicId}
+                className="relative size-16 overflow-hidden rounded-md bg-muted"
+              >
+                <Image
+                  src={image.url}
+                  alt=""
+                  fill
+                  unoptimized
+                  sizes="64px"
+                  className="object-cover"
+                />
+              </div>
+            ))}
+          </div>
+        )}
         {images.length > 0 && (
           <p className="text-sm text-muted-foreground">
             {images.length} image{images.length === 1 ? "" : "s"} selected
@@ -191,7 +223,13 @@ export function ListingForm({
       )}
 
       <Button type="submit" disabled={isPending} className="h-10 px-5">
-        {isPending ? "Uploading and submitting..." : "Submit for review"}
+        {isPending
+          ? initialListing
+            ? "Uploading and saving..."
+            : "Uploading and submitting..."
+          : initialListing
+            ? "Save changes"
+            : "Submit for review"}
       </Button>
     </form>
   )
