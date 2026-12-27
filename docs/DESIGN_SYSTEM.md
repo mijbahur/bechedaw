@@ -93,12 +93,12 @@ Figma line-height is "100%" (font default), so use normal leading for body and t
 |---|---|
 | 02 Public | Home `/`; Browse listings `/listings` built; Browse listings Page 2 (pagination state); Listing details `/listings/[id]` built; Category Electronics `/categories/[slug]` built; About us `/about`; Contact `/contact`; Checkout `/checkout/[orderId]`; Payment processing (waiting state after gateway return); Payment confirmed `/checkout/success`; Payment failed `/checkout/failed`; Signed-in marketplace navigation (navbar + profile dropdown) |
 | 03 Auth | Sign in `/login`; Register Buyer and Register Seller `/register` (role toggle); Become a seller `/dashboard/user/become-seller`; Application pending / approved / rejected (status states of the same page) |
-| 04 Buyer | Overview `/dashboard/user`; My orders `/orders`; Order details Shipped and Delivered `/orders/[id]`; Payment history `/payments`; Wishlist `/wishlist`; My reviews `/reviews`; Leave a review (dialog or panel from order details); Profile `/profile` |
+| 04 Buyer | Overview `/dashboard/user`; My orders `/dashboard/user/orders` built; Order details `/dashboard/user/orders/[id]` built; Payment history `/payments`; Wishlist `/wishlist`; My reviews `/reviews`; Leave a review (dialog or panel from order details); Profile `/profile` |
 | 05 Seller | Overview; My listings `/dashboard/seller/listings` built; Create listing `/dashboard/seller/listings/create`; Edit listing `/dashboard/seller/listings/[id]/edit` built; My sales; My purchases; Seller profile; Seller approval pending (status page) |
 | 06 Admin | Overview; Manage users; User details and order history; Manage sellers; Review seller application; Manage listings; Review listing; Manage categories; Add category; Edit category; Manage orders; Order and refund details; Manage transactions; Manage reviews |
 | 07 AI assistant | Welcome; Recommendations; FAQ; Loading; Error |
 | 08 System states | 404; 403; Listings loading; No listings found; Form validation; Listing submitted; Delete listing confirmation built; Notifications |
-Status: shared Navbar and Footer, Sign in, Register, Browse listings, Category details, Create listing, Listing details, Seller listings, and Edit listing built; remaining pages not built yet. Mark a page "built" here when done.
+Status: shared Navbar and Footer, Sign in, Register, Browse listings, Category details, Create listing, Listing details, Seller listings, Edit listing, Buyer orders, and Order details built; remaining pages not built yet. Mark a page "built" here when done.
 
 ## Assets
 The .fig bundles about a dozen large product/hero photos (1.5-2.7 MB each). Export and compress what you need (WebP, under 200 KB) and host on Cloudinary or `/public`; never ship the originals.
