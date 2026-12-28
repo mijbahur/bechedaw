@@ -6,7 +6,7 @@ import { signIn } from "@/lib/auth-client"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 
-export function GoogleButton() {
+export function GoogleButton({ returnTo = "/" }: { returnTo?: string }) {
   const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -15,9 +15,11 @@ export function GoogleButton() {
     setIsSubmitting(true)
 
     try {
+      const callbackUrl = new URL("/auth/callback", window.location.origin)
+      callbackUrl.searchParams.set("returnTo", returnTo)
       const result = await signIn.social({
         provider: "google",
-        callbackURL: new URL("/auth/callback", window.location.origin).toString(),
+        callbackURL: callbackUrl.toString(),
       })
 
       if (result.error) {

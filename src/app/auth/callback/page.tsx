@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useSession } from "@/lib/auth-client"
+import { safeReturnPath } from "@/lib/core/safe-return-path"
 import { toast } from "sonner"
 
 export default function AuthCallbackPage() {
@@ -18,7 +19,8 @@ export default function AuthCallbackPage() {
 
     if (session) {
       toast.success("Signed in successfully.")
-      router.replace("/")
+      const returnTo = new URLSearchParams(window.location.search).get("returnTo")
+      router.replace(safeReturnPath(returnTo))
       return
     }
 

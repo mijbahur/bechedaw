@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, PackageOpen } from "lucide-react"
+import { ArrowLeft, ArrowRight, PackageOpen } from "lucide-react"
 import Reveal from "@/components/ui/reveal"
 import { OrderStatusBadge, PaymentStatusBadge, formatOrderAmount, formatOrderDate } from "@/components/dashboard/order-status-badge"
 import { Button } from "@/components/ui/button"
@@ -56,7 +56,7 @@ export function BuyerOrderDetailsView({
           <section className="rounded-xl border border-border bg-card p-4 sm:p-5">
             <h2 className="font-semibold">Purchased item</h2>
             <div className="mt-4 flex flex-col gap-4 sm:flex-row">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-muted sm:aspect-square sm:w-40">
+              <div className="relative aspect-4/3 w-full overflow-hidden rounded-lg bg-muted sm:aspect-square sm:w-40">
                 {order.listingSnapshot.image ? (
                   <Image
                     src={order.listingSnapshot.image}
@@ -157,6 +157,18 @@ export function BuyerOrderDetailsView({
                 BDT {formatOrderAmount(order.amount)}
               </span>
             </div>
+            {order.status === "pending" && order.paymentStatus === "unpaid" && (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link href={`/checkout/${encodeURIComponent(order.id)}`} />
+                }
+                className="mt-4 h-10 w-full gap-2"
+              >
+                Pay now
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            )}
           </section>
 
           <section className="rounded-xl border border-border bg-card p-4 sm:p-5">

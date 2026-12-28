@@ -52,6 +52,11 @@ export type BuyerOrderDetails = BuyerOrder & {
   }
 }
 
+export type CreateBuyerOrderInput = {
+  listingId: string
+  shippingAddress: BuyerOrderDetails["shippingAddress"]
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
@@ -223,6 +228,33 @@ function readErrorMessage(value: unknown, fallback: string) {
     return value.error.message
   }
   return fallback
+}
+
+export async function createBuyerOrder(input: CreateBuyerOrderInput) {
+  const response = await authFetch(getApiUrl(apiPaths.orders), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+    cache: "no-store",
+  })
+  const result: unknown = await readApiJson(response)
+  if (!response.ok) {
+    return {
+      error: readErrorMessage(result, "Could not create your order."),
+    } as const
+  }
+  if (
+    !isRecord(result) ||
+    !isRecord(result.data) ||
+    typeof result.data.id !== "string" ||
+    typeof result.data.orderNumber !== "string"
+  ) {
+    throw new Error("The order creation response was not valid.")
+  }
+  return {
+    id: result.data.id,
+    orderNumber: result.data.orderNumber,
+  } as const
 }
 
 export async function getBuyerOrders(

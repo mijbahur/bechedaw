@@ -12,7 +12,7 @@ type SignUpResponse = {
   error?: { message?: string }
 }
 
-export function SignUpForm() {
+export function SignUpForm({ returnTo = "/" }: { returnTo?: string }) {
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -76,7 +76,7 @@ export function SignUpForm() {
         </p>
       </div>
 
-      <GoogleButton />
+      <GoogleButton returnTo={returnTo} />
       <p className="mt-2 text-center text-xs text-muted-foreground">
         Google signup creates a buyer account. Use email to register as a seller.
       </p>
@@ -155,7 +155,14 @@ export function SignUpForm() {
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-primary hover:underline">
+        <Link
+          href={
+            returnTo === "/"
+              ? "/login"
+              : `/login?returnTo=${encodeURIComponent(returnTo)}`
+          }
+          className="font-semibold text-primary hover:underline"
+        >
           Sign in
         </Link>
       </p>

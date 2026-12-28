@@ -158,6 +158,25 @@ export const requireRole = async (role: string) => {
     return session;
 };
 
+export const requireBuyer = async (
+    unauthenticatedRedirect = "/unauthorized",
+) => {
+    const session = await getSession();
+    if (!session) {
+        redirect(unauthenticatedRedirect);
+    }
+
+    const canBuy =
+        session.user.role === "user" ||
+        (session.user.role === "seller" &&
+            session.user.sellerStatus === "approved");
+    if (!canBuy) {
+        redirect("/unauthorized");
+    }
+
+    return session;
+};
+
 export const requireApprovedSeller = async () => {
     const session = await requireRole("seller");
     if (session.user.sellerStatus !== "approved") {

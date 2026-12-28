@@ -1,4 +1,5 @@
 import Image from "next/image"
+import Link from "next/link"
 import { BadgeCheck, Eye, Heart, MapPin, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Reveal from "@/components/ui/reveal"
@@ -99,7 +100,15 @@ export function ListingDetails({
             </p>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              <Button type="button" disabled className="h-9">
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    href={`/checkout?listingId=${encodeURIComponent(listing.id)}`}
+                  />
+                }
+                className="h-9"
+              >
                 Buy now
               </Button>
               <Button type="button" variant="outline" disabled className="h-9">
@@ -136,7 +145,7 @@ export function ListingDetails({
             </div>
 
             <p className="text-[10px] font-semibold text-primary">
-              Secure checkout · checkout is coming soon
+              Secure checkout · review your order before payment
             </p>
             <p className="text-[10px] text-muted-foreground">
               Wishlist actions are coming soon.

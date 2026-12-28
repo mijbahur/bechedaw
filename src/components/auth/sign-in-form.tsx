@@ -9,7 +9,7 @@ import { AuthField, PasswordField } from "@/components/auth/auth-fields"
 import { signIn } from "@/lib/auth-client"
 import { toast } from "sonner"
 
-export function SignInForm() {
+export function SignInForm({ returnTo = "/" }: { returnTo?: string }) {
   const router = useRouter()
   const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -36,7 +36,7 @@ export function SignInForm() {
       }
 
       toast.success("Signed in successfully.")
-      router.replace("/")
+      router.replace(returnTo)
       router.refresh()
     } catch {
       const message = "Could not connect to the server. Please try again."
@@ -58,7 +58,7 @@ export function SignInForm() {
         </p>
       </div>
 
-      <GoogleButton />
+      <GoogleButton returnTo={returnTo} />
       <AuthDivider />
 
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -88,7 +88,14 @@ export function SignInForm() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to Bechedaw?{" "}
-        <Link href="/register" className="font-semibold text-primary hover:underline">
+        <Link
+          href={
+            returnTo === "/"
+              ? "/register"
+              : `/register?returnTo=${encodeURIComponent(returnTo)}`
+          }
+          className="font-semibold text-primary hover:underline"
+        >
           Create an account
         </Link>
       </p>
