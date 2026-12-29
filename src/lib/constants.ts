@@ -2,6 +2,7 @@ import {
   BadgeDollarSign,
   ClipboardList,
   CreditCard,
+  Heart,
   LayoutDashboard,
   Package,
   Plus,
@@ -59,10 +60,20 @@ export const dashboardMenus: Record<Role, MenuItem[]> = {
       href: "/dashboard/seller/purchases",
       icon: ShoppingBag,
     },
+    {
+      label: "Wishlist",
+      href: "/dashboard/user/wishlist",
+      icon: Heart,
+    },
     { label: "Profile", href: "/dashboard/profile", icon: UserRound },
   ],
   user: [
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
+    {
+      label: "Wishlist",
+      href: "/dashboard/user/wishlist",
+      icon: Heart,
+    },
     { label: "Orders", href: "/dashboard/user/orders", icon: ClipboardList },
     { label: "Reviews", href: "/dashboard/user/reviews", icon: Star },
     {
@@ -76,6 +87,7 @@ export const dashboardMenus: Record<Role, MenuItem[]> = {
 
 export const dashboardPaths = {
   user: {
+    wishlist: "/dashboard/user/wishlist",
     orderDetails: (orderId: string) =>
       `/dashboard/user/orders/${encodeURIComponent(orderId)}`,
   },

@@ -4,6 +4,7 @@ export const apiPaths = {
   orders: "orders",
   payments: "payments",
   sellerSales: "seller/sales",
+  wishlist: "me/wishlist",
   userDashboard: "dashboard/user",
   sellerDashboard: "dashboard/seller",
   reviews: "reviews",

@@ -1,8 +1,9 @@
 import Image from "next/image"
 import Link from "next/link"
-import { BadgeCheck, Eye, Heart, MapPin, Star } from "lucide-react"
+import { BadgeCheck, Eye, MapPin, Star } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Reveal from "@/components/ui/reveal"
+import { WishlistToggle } from "@/components/listings/wishlist-toggle"
 import type { PublicListingDetails } from "@/lib/api/listings"
 
 const conditionLabels = {
@@ -24,8 +25,12 @@ const formatDate = (date: string) =>
 
 export function ListingDetails({
   listing,
+  initiallyWishlisted,
+  canWishlist,
 }: {
   listing: PublicListingDetails
+  initiallyWishlisted: boolean
+  canWishlist: boolean
 }) {
   return (
     <div className="mx-auto max-w-6xl">
@@ -111,10 +116,11 @@ export function ListingDetails({
               >
                 Buy now
               </Button>
-              <Button type="button" variant="outline" disabled className="h-9">
-                <Heart aria-hidden="true" />
-                Save to wishlist
-              </Button>
+              <WishlistToggle
+                listingId={listing.id}
+                initiallySaved={initiallyWishlisted}
+                canSave={canWishlist}
+              />
             </div>
 
             <div className="flex gap-3 rounded-lg bg-muted p-3">
@@ -146,9 +152,6 @@ export function ListingDetails({
 
             <p className="text-[10px] font-semibold text-primary">
               Secure checkout · review your order before payment
-            </p>
-            <p className="text-[10px] text-muted-foreground">
-              Wishlist actions are coming soon.
             </p>
           </section>
         </Reveal>

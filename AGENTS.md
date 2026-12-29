@@ -12,6 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Also follow the workspace rules in `../AGENTS.md` if present. Key ones are repeated below.
 
+Use `../docs/PROJECT_CONTEXT.md` for the current route and source-code map. It distinguishes implemented screens/endpoints from product specs that still describe future work.
+
 ## Commands
 Use only scripts that exist in `package.json`. Do not invent commands. After a change run the narrowest check (typecheck/lint on touched files).
 
