@@ -1,9 +1,10 @@
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, ArrowRight, PackageOpen } from "lucide-react"
+import { ArrowLeft, PackageOpen } from "lucide-react"
 import Reveal from "@/components/ui/reveal"
 import { OrderStatusBadge, PaymentStatusBadge, formatOrderAmount, formatOrderDate } from "@/components/dashboard/order-status-badge"
 import { Button } from "@/components/ui/button"
+import { PaymentButton } from "@/components/checkout/payment-button"
 import type { BuyerOrderDetails } from "@/lib/api/orders"
 
 const conditionLabels = {
@@ -157,18 +158,13 @@ export function BuyerOrderDetailsView({
                 BDT {formatOrderAmount(order.amount)}
               </span>
             </div>
-            {order.status === "pending" && order.paymentStatus === "unpaid" && (
-              <Button
-                nativeButton={false}
-                render={
-                  <Link href={`/checkout/${encodeURIComponent(order.id)}`} />
-                }
-                className="mt-4 h-10 w-full gap-2"
-              >
-                Pay now
-                <ArrowRight aria-hidden="true" />
-              </Button>
-            )}
+            {order.status === "pending" &&
+              (order.paymentStatus === "unpaid" ||
+                order.paymentStatus === "failed") && (
+                <div className="mt-4">
+                  <PaymentButton orderId={order.id} label="Pay now" />
+                </div>
+              )}
           </section>
 
           <section className="rounded-xl border border-border bg-card p-4 sm:p-5">

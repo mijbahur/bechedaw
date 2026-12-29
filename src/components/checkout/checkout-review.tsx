@@ -7,12 +7,13 @@ import {
   PaymentStatusBadge,
   formatOrderAmount,
 } from "@/components/dashboard/order-status-badge"
-import { Button } from "@/components/ui/button"
+import { PaymentButton } from "@/components/checkout/payment-button"
 import type { BuyerOrderDetails } from "@/lib/api/orders"
 
 export function CheckoutReview({ order }: { order: BuyerOrderDetails }) {
   const canPay =
-    order.status === "pending" && order.paymentStatus === "unpaid"
+    order.status === "pending" &&
+    (order.paymentStatus === "unpaid" || order.paymentStatus === "failed")
 
   return (
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 lg:px-8">
@@ -136,11 +137,9 @@ export function CheckoutReview({ order }: { order: BuyerOrderDetails }) {
             </div>
             {canPay ? (
               <>
-                <Button type="button" disabled className="h-11 w-full">
-                  Continue to SSLCommerz
-                </Button>
+                <PaymentButton orderId={order.id} />
                 <p className="text-center text-xs text-muted-foreground">
-                  Sandbox payment will be available after payment integration.
+                  You will complete payment on SSLCommerz&apos;s secure page.
                 </p>
               </>
             ) : (

@@ -1,6 +1,7 @@
 "use server"
 
 import { createBuyerOrder } from "@/lib/api/orders"
+import { beginBuyerPayment } from "@/lib/api/payments"
 import { requireBuyer } from "@/lib/core/server"
 
 export type CheckoutActionState = {
@@ -35,4 +36,9 @@ export async function createCheckoutOrder(
   }
 
   return { error: null, orderId: result.id }
+}
+
+export async function beginCheckoutPayment(orderId: string): Promise<string> {
+  await requireBuyer()
+  return beginBuyerPayment(orderId)
 }

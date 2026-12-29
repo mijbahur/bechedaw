@@ -116,26 +116,48 @@ function readOrderListingSnapshot(value: unknown): OrderListingSnapshot {
 }
 
 function readBuyerOrder(value: unknown): BuyerOrder {
-  if (
-    !isRecord(value) ||
-    typeof value.id !== "string" ||
-    typeof value.orderNumber !== "string" ||
-    typeof value.amount !== "number" ||
-    !isOrderStatus(value.status) ||
-    !isPaymentStatus(value.paymentStatus) ||
-    !isDateString(value.createdAt)
-  ) {
+  if (!isRecord(value)) {
     throw new Error("The orders response was not valid.")
   }
 
+  const id = typeof value.id === "string" ? value.id : null
+  const orderNumber =
+    typeof value.orderNumber === "string" ? value.orderNumber : null
+  const amount = typeof value.amount === "number" ? value.amount : null
+  const status = isOrderStatus(value.status) ? value.status : null
+  const paymentStatus = isPaymentStatus(value.paymentStatus)
+    ? value.paymentStatus
+    : null
+  const createdAt = isDateString(value.createdAt) ? value.createdAt : null
+  const invalidFields = [
+    ...(id === null ? ["id"] : []),
+    ...(orderNumber === null ? ["orderNumber"] : []),
+    ...(amount === null ? ["amount"] : []),
+    ...(status === null ? ["status"] : []),
+    ...(paymentStatus === null ? ["paymentStatus"] : []),
+    ...(createdAt === null ? ["createdAt"] : []),
+  ]
+  if (
+    id === null ||
+    orderNumber === null ||
+    amount === null ||
+    status === null ||
+    paymentStatus === null ||
+    createdAt === null
+  ) {
+    throw new Error(
+      `The orders response was not valid (invalid fields: ${invalidFields.join(", ")}).`,
+    )
+  }
+
   return {
-    id: value.id,
-    orderNumber: value.orderNumber,
+    id,
+    orderNumber,
     listingSnapshot: readOrderListingSnapshot(value.listingSnapshot),
-    amount: value.amount,
-    status: value.status,
-    paymentStatus: value.paymentStatus,
-    createdAt: value.createdAt,
+    amount,
+    status,
+    paymentStatus,
+    createdAt,
   }
 }
 
