@@ -44,11 +44,18 @@ export default function DashboardLayout({
       session.user.role === "seller" &&
       (session.user.sellerStatus === "pending" ||
         session.user.sellerStatus === "rejected")
+    const canAccessBuyerOrders =
+      session.user.role === "seller" &&
+      session.user.sellerStatus === "approved" &&
+      (pathname === "/dashboard/user/orders" ||
+        pathname.startsWith("/dashboard/user/orders/") ||
+        pathname === "/dashboard/user/reviews")
 
     if (
       isRole(routeRole) &&
       routeRole !== session.user.role &&
-      !canAccessSellerApplication
+      !canAccessSellerApplication &&
+      !canAccessBuyerOrders
     ) {
       router.replace(getDashboardPath(session.user.role))
     }

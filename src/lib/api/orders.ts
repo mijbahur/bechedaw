@@ -317,3 +317,24 @@ export async function getBuyerOrderById(
   }
   return readOrderDetails(result.data)
 }
+
+export async function markBuyerOrderDelivered(id: string): Promise<void> {
+  const response = await authFetch(
+    `${getApiUrl(apiPaths.orders)}/${encodeURIComponent(id)}/deliver`,
+    { method: "PATCH", cache: "no-store" },
+  )
+  const result: unknown = await readApiJson(response)
+  if (!response.ok) {
+    throw new Error(
+      readErrorMessage(result, "Could not confirm order delivery."),
+    )
+  }
+  if (
+    !isRecord(result) ||
+    !isRecord(result.data) ||
+    result.data.id !== id ||
+    result.data.status !== "delivered"
+  ) {
+    throw new Error("The delivery confirmation response was not valid.")
+  }
+}

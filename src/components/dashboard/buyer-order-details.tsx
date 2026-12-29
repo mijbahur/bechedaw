@@ -5,6 +5,7 @@ import Reveal from "@/components/ui/reveal"
 import { OrderStatusBadge, PaymentStatusBadge, formatOrderAmount, formatOrderDate } from "@/components/dashboard/order-status-badge"
 import { Button } from "@/components/ui/button"
 import { PaymentButton } from "@/components/checkout/payment-button"
+import { MarkDeliveredButton } from "@/components/dashboard/mark-delivered-button"
 import type { BuyerOrderDetails } from "@/lib/api/orders"
 
 const conditionLabels = {
@@ -165,6 +166,22 @@ export function BuyerOrderDetailsView({
                   <PaymentButton orderId={order.id} label="Pay now" />
                 </div>
               )}
+            {order.status === "delivered" && order.paymentStatus === "paid" && (
+              <Button
+                nativeButton={false}
+                render={
+                  <Link
+                    href={`/dashboard/user/reviews?orderId=${encodeURIComponent(order.id)}`}
+                  />
+                }
+                className="mt-4 h-10 w-full"
+              >
+                Leave a review
+              </Button>
+            )}
+            {order.status === "shipped" && order.paymentStatus === "paid" && (
+              <MarkDeliveredButton orderId={order.id} />
+            )}
           </section>
 
           <section className="rounded-xl border border-border bg-card p-4 sm:p-5">

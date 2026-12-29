@@ -15,34 +15,42 @@ import type { BuyerOrder } from "@/lib/api/orders"
 import { dashboardPaths } from "@/lib/constants"
 import Reveal from "@/components/ui/reveal"
 
-function filterHref(status?: string) {
+function filterHref(basePath: string, status?: string) {
   if (!status) {
-    return "/dashboard/user/orders"
+    return basePath
   }
   const query = new URLSearchParams({ status })
-  return `/dashboard/user/orders?${query.toString()}`
+  return `${basePath}?${query.toString()}`
 }
 
 export function BuyerOrdersTable({
   orders,
   status,
+  workspaceLabel = "Buyer workspace",
+  title = "My orders",
+  description = "Review your purchases, payment status, and order progress.",
+  basePath = "/dashboard/user/orders",
+  reviewPath,
 }: {
   orders: BuyerOrder[]
   status?: string
+  workspaceLabel?: string
+  title?: string
+  description?: string
+  basePath?: string
+  reviewPath?: string
 }) {
   return (
     <div className="mx-auto max-w-7xl space-y-5">
       <Reveal>
         <header className="space-y-2">
           <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
-            Buyer workspace
+            {workspaceLabel}
           </p>
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            My orders
+            {title}
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Review your purchases, payment status, and order progress.
-          </p>
+          <p className="text-sm text-muted-foreground">{description}</p>
         </header>
       </Reveal>
 
@@ -52,7 +60,7 @@ export function BuyerOrdersTable({
             variant={!status ? "default" : "outline"}
             size="sm"
             nativeButton={false}
-            render={<Link href={filterHref()} />}
+            render={<Link href={filterHref(basePath)} />}
             aria-current={!status ? "page" : undefined}
           >
             All
@@ -63,7 +71,7 @@ export function BuyerOrdersTable({
               variant={status === option.value ? "default" : "outline"}
               size="sm"
               nativeButton={false}
-              render={<Link href={filterHref(option.value)} />}
+              render={<Link href={filterHref(basePath, option.value)} />}
               aria-current={status === option.value ? "page" : undefined}
             >
               {option.label}
@@ -145,18 +153,36 @@ export function BuyerOrdersTable({
                     </TableCell>
                     <TableCell>{formatOrderDate(order.createdAt)}</TableCell>
                     <TableCell className="text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        nativeButton={false}
-                        render={
-                          <Link
-                            href={dashboardPaths.user.orderDetails(order.id)}
-                          />
-                        }
-                      >
-                        View
-                      </Button>
+                      <div className="flex justify-end gap-2">
+                        {reviewPath &&
+                          order.status === "delivered" &&
+                          order.paymentStatus === "paid" && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              nativeButton={false}
+                              render={
+                                <Link
+                                  href={`${reviewPath}?orderId=${encodeURIComponent(order.id)}`}
+                                />
+                              }
+                            >
+                              Leave review
+                            </Button>
+                          )}
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          nativeButton={false}
+                          render={
+                            <Link
+                              href={dashboardPaths.user.orderDetails(order.id)}
+                            />
+                          }
+                        >
+                          View
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))
