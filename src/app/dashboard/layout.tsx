@@ -4,6 +4,7 @@ import { Menu } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { AccountMenu } from "@/components/layout/account-menu"
+import { NotificationBell } from "@/components/layout/notification-bell"
 import { DashboardLoading } from "@/components/layout/dashboard-loading"
 import { DashboardSidebar } from "@/components/layout/dashboard-sidebar"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
@@ -118,6 +119,7 @@ export default function DashboardLayout({
 
           <div className="flex items-center gap-3">
             <ThemeToggle />
+            <NotificationBell />
             <span className="hidden text-sm sm:block">{displayName}</span>
             <AccountMenu user={session.user} />
           </div>

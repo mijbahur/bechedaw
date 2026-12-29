@@ -13,6 +13,7 @@ export const apiPaths = {
   adminOrders: "admin/orders",
   adminTransactions: "admin/transactions",
   adminReviews: "admin/reviews",
+  notifications: "notifications",
   userDashboard: "dashboard/user",
   sellerDashboard: "dashboard/seller",
   adminDashboard: "dashboard/admin",
