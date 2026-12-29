@@ -15,6 +15,7 @@ export const apiPaths = {
   adminReviews: "admin/reviews",
   userDashboard: "dashboard/user",
   sellerDashboard: "dashboard/seller",
+  adminDashboard: "dashboard/admin",
   reviews: "reviews",
   sellerListings: "seller/listings",
   mySellerApplication: "seller-applications/me",

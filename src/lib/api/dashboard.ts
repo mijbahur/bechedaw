@@ -43,6 +43,17 @@ export type SellerDashboard = {
   topListingsByViews: { id: string; title: string; views: number }[]
 }
 
+export type AdminDashboard = {
+  users: number
+  sellers: number
+  pendingSellerApplications: number
+  listings: { active: number; pending: number; sold: number }
+  orders: number
+  revenue: number
+  monthlyListings: { month: string; count: number }[]
+  monthlyOrders: { month: string; count: number }[]
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
@@ -274,4 +285,28 @@ export function getSellerDashboard(): Promise<SellerDashboard> {
     "Could not load your seller dashboard.",
     readSellerDashboard,
   )
+}
+
+function readAdminDashboard(value: unknown): AdminDashboard {
+  if (!isRecord(value) || typeof value.users !== "number" || typeof value.sellers !== "number" || typeof value.pendingSellerApplications !== "number" || typeof value.orders !== "number" || typeof value.revenue !== "number" || !isRecord(value.listings) || typeof value.listings.active !== "number" || typeof value.listings.pending !== "number" || typeof value.listings.sold !== "number" || !Array.isArray(value.monthlyListings) || !Array.isArray(value.monthlyOrders)) {
+    throw new Error("The admin dashboard response was not valid.")
+  }
+  const readMonthly = (items: unknown[]) => items.map((item) => {
+    if (!isRecord(item) || typeof item.month !== "string" || typeof item.count !== "number") throw new Error("The admin dashboard response was not valid.")
+    return { month: item.month, count: item.count }
+  })
+  return {
+    users: value.users,
+    sellers: value.sellers,
+    pendingSellerApplications: value.pendingSellerApplications,
+    listings: { active: value.listings.active, pending: value.listings.pending, sold: value.listings.sold },
+    orders: value.orders,
+    revenue: value.revenue,
+    monthlyListings: readMonthly(value.monthlyListings),
+    monthlyOrders: readMonthly(value.monthlyOrders),
+  }
+}
+
+export function getAdminDashboard(): Promise<AdminDashboard> {
+  return getDashboard(apiPaths.adminDashboard, "Could not load the admin dashboard.", readAdminDashboard)
 }

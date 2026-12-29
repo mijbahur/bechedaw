@@ -11,7 +11,7 @@ const roleLabels: Record<Role, string> = {
 export type DashboardMetric = {
   label: string
   value: string
-  description: string
+  description: ReactNode
 }
 
 export function DashboardOverview({
