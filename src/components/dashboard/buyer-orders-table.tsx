@@ -26,7 +26,7 @@ function filterHref(basePath: string, status?: string) {
 export function BuyerOrdersTable({
   orders,
   status,
-  workspaceLabel = "Buyer workspace",
+  workspaceLabel = "User workspace",
   title = "My orders",
   description = "Review your purchases, payment status, and order progress.",
   basePath = "/dashboard/user/orders",

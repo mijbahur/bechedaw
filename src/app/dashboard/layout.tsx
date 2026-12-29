@@ -112,7 +112,7 @@ export default function DashboardLayout({
               </SheetContent>
             </Sheet>
             <span className="text-sm capitalize text-muted-foreground">
-              {role === "user" ? "Buyer" : role} workspace
+              {role === "user" ? "User" : role} workspace
             </span>
           </div>
 

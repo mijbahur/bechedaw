@@ -36,7 +36,7 @@ export default async function UserReviewsPage({
     <main className="mx-auto max-w-5xl space-y-6">
       <header className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">
-          Buyer workspace
+          User workspace
         </p>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
           My reviews

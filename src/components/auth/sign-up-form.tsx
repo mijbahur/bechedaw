@@ -78,7 +78,7 @@ export function SignUpForm({ returnTo = "/" }: { returnTo?: string }) {
 
       <GoogleButton returnTo={returnTo} />
       <p className="mt-2 text-center text-xs text-muted-foreground">
-        Google signup creates a buyer account. Use email to register as a seller.
+        Google signup creates a user account. Use email to register as a seller.
       </p>
       <AuthDivider />
 

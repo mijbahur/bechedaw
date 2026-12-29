@@ -5,7 +5,7 @@ import Reveal from "@/components/ui/reveal"
 const roleLabels: Record<Role, string> = {
   admin: "Admin",
   seller: "Seller",
-  user: "Buyer",
+  user: "User",
 }
 
 export type DashboardMetric = {

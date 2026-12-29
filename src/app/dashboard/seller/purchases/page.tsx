@@ -22,7 +22,7 @@ export default async function SellerPurchasesPage({
       status={status}
       workspaceLabel="Seller workspace"
       title="My purchases"
-      description="Review orders you placed as a buyer."
+      description="Review orders you placed as a user."
       basePath="/dashboard/seller/purchases"
       reviewPath="/dashboard/user/reviews"
     />

@@ -33,7 +33,7 @@ export default async function BecomeSellerPage() {
             <h2 className="font-semibold">Application under review</h2>
             <p className="text-sm text-muted-foreground">
               Your application for {application.businessName} is pending. You
-              can continue using your buyer account while it is reviewed.
+              can continue using your user account while it is reviewed.
             </p>
           </div>
         </section>

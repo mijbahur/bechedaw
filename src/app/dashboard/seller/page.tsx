@@ -143,7 +143,7 @@ export default async function SellerDashboardPage() {
           <p className="text-sm text-muted-foreground">
             {isPending
               ? application?.status === "pending"
-                ? `Your application for ${application.businessName} is under review. You can continue using buyer features while you wait.`
+                ? `Your application for ${application.businessName} is under review. You can continue using user features while you wait.`
                 : "Submit your business details and identity document to complete your seller application."
               : isRejected
                 ? application?.rejectionReason ||
