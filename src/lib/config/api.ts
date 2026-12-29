@@ -8,6 +8,8 @@ export const apiPaths = {
   adminUsers: "admin/users",
   adminSellers: "admin/sellers",
   adminSellerApplications: "admin/seller-applications",
+  adminListings: "admin/listings",
+  adminCategories: "admin/categories",
   userDashboard: "dashboard/user",
   sellerDashboard: "dashboard/seller",
   reviews: "reviews",
