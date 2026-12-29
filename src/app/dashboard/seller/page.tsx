@@ -1,15 +1,92 @@
 import Link from "next/link"
 import { CircleAlert, Clock3, ShieldAlert } from "lucide-react"
-import { DashboardOverview } from "@/components/dashboard/dashboard-overview"
+import {
+  DashboardMetricGrid,
+  DashboardOverview,
+} from "@/components/dashboard/dashboard-overview"
+import { DashboardRecentOrders } from "@/components/dashboard/dashboard-recent-orders"
 import { getMySellerApplication } from "@/lib/api/seller-applications"
+import { getSellerDashboard } from "@/lib/api/dashboard"
 import { requireRole } from "@/lib/core/server"
+import { formatOrderAmount } from "@/components/dashboard/order-status-badge"
+import Reveal from "@/components/ui/reveal"
 
 export default async function SellerDashboardPage() {
   const session = await requireRole("seller")
   const sellerStatus = session.user.sellerStatus
 
   if (sellerStatus === "approved") {
-    return <DashboardOverview role="seller" />
+    const dashboard = await getSellerDashboard()
+    return (
+      <DashboardOverview role="seller">
+        <DashboardMetricGrid
+          metrics={[
+            {
+              label: "Approved listings",
+              value: String(dashboard.listings.approved),
+              description: "Visible listings in the marketplace",
+            },
+            {
+              label: "Orders received",
+              value: String(dashboard.ordersReceived),
+              description: "Paid orders for your listings",
+            },
+            {
+              label: "Revenue",
+              value: `BDT ${formatOrderAmount(dashboard.revenue)}`,
+              description: "Successful payments",
+            },
+            {
+              label: "Pending shipments",
+              value: String(dashboard.pendingShipments),
+              description: "Orders ready to ship",
+            },
+          ]}
+        />
+
+        <div className="grid gap-5 xl:grid-cols-2">
+          <DashboardRecentOrders
+            orders={dashboard.recentOrders}
+            href="/dashboard/seller/sales"
+            emptyMessage="Your paid sales will appear here."
+          />
+          <Reveal delay={0.18}>
+            <section className="h-full rounded-xl border border-border bg-card p-5 shadow-sm">
+              <div className="flex items-center justify-between gap-4">
+                <h2 className="font-semibold">Top listings</h2>
+                <Link
+                  href="/dashboard/seller/listings"
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  Manage listings
+                </Link>
+              </div>
+              {dashboard.topListingsByViews.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Your listings will appear here.
+                </p>
+              ) : (
+                <ul className="mt-4 divide-y divide-border">
+                  {dashboard.topListingsByViews.map((listing) => (
+                    <li
+                      key={listing.id}
+                      className="flex items-center justify-between gap-4 py-3 first:pt-0"
+                    >
+                      <p className="truncate text-sm font-medium">
+                        {listing.title}
+                      </p>
+                      <p className="shrink-0 text-sm text-muted-foreground">
+                        {listing.views} views
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </Reveal>
+        </div>
+      </DashboardOverview>
+    )
   }
 
   const application =
