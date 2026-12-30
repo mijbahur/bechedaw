@@ -7,6 +7,7 @@ const exploreLinks = [
   { label: "Home", href: "/" },
   { label: "Browse listings", href: "/listings" },
   { label: "Categories", href: "/categories" },
+  { label: "Bechedaw Assistant", href: "/assistant" },
 ]
 
 const companyLinks = [
