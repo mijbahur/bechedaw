@@ -15,6 +15,10 @@ const AssistantChat = dynamic(
   },
 )
 
-export function AssistantChatClient() {
-  return <AssistantChat />
+export function AssistantChatClient({
+  initialPrompt,
+}: {
+  initialPrompt?: string
+}) {
+  return <AssistantChat initialPrompt={initialPrompt} />
 }

@@ -37,6 +37,21 @@ function readConversations(value: unknown): Conversation[] {
   ).slice(0, 20)
 }
 
+function loadStoredConversations(): Conversation[] {
+  if (typeof window === "undefined") return []
+  try {
+    const stored = localStorage.getItem(storageKey)
+    return stored ? readConversations(JSON.parse(stored)) : []
+  } catch {
+    localStorage.removeItem(storageKey)
+    return []
+  }
+}
+
+function currentTime() {
+  return Date.now()
+}
+
 function AssistantListingCard({ listing }: { listing: AssistantListing }) {
   return <article className="flex gap-3 rounded-xl border bg-card p-2.5">
     <div className="relative size-16 shrink-0 overflow-hidden rounded-lg bg-muted">
@@ -51,28 +66,21 @@ function AssistantListingCard({ listing }: { listing: AssistantListing }) {
   </article>
 }
 
-export function AssistantChat() {
-  const [conversations, setConversations] = useState<Conversation[]>([])
-  const [activeId, setActiveId] = useState<string | null>(null)
-  const [prompt, setPrompt] = useState("")
+export function AssistantChat({
+  initialPrompt = "",
+}: {
+  initialPrompt?: string
+}) {
+  const [conversations, setConversations] = useState<Conversation[]>(loadStoredConversations)
+  const [activeId, setActiveId] = useState<string | null>(() =>
+    initialPrompt ? null : (loadStoredConversations()[0]?.id ?? null),
+  )
+  const [prompt, setPrompt] = useState(initialPrompt)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState("")
   const messagesEnd = useRef<HTMLDivElement>(null)
   const activeConversation = useMemo(() => conversations.find((item) => item.id === activeId), [activeId, conversations])
-  const messages = activeConversation?.messages ?? []
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(storageKey)
-      if (stored) {
-        const loaded = readConversations(JSON.parse(stored))
-        setConversations(loaded)
-        setActiveId(loaded[0]?.id ?? null)
-      }
-    } catch {
-      localStorage.removeItem(storageKey)
-    }
-  }, [])
+  const messages = useMemo(() => activeConversation?.messages ?? [], [activeConversation])
 
   useEffect(() => {
     if (conversations.length) localStorage.setItem(storageKey, JSON.stringify(conversations))
@@ -99,7 +107,7 @@ export function AssistantChat() {
       id: conversationId,
       title: previous?.title ?? (text.length > 34 ? `${text.slice(0, 34)}…` : text),
       messages: nextMessages,
-      updatedAt: Date.now(),
+      updatedAt: currentTime(),
     }
     setConversations((current) => [conversation, ...current.filter((item) => item.id !== conversationId)].slice(0, 20))
     setActiveId(conversationId)
@@ -118,11 +126,11 @@ export function AssistantChat() {
         throw new Error(message)
       }
       const assistantMessage: Message = { role: "assistant", content: result.data.reply, listings: result.data.listings as AssistantListing[] }
-      setConversations((current) => current.map((item) => item.id === conversationId ? { ...item, messages: [...item.messages, assistantMessage], updatedAt: Date.now() } : item))
+      setConversations((current) => current.map((item) => item.id === conversationId ? { ...item, messages: [...item.messages, assistantMessage], updatedAt: currentTime() } : item))
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : "The assistant is unavailable. Please try again."
       setError(message)
-      setConversations((current) => current.map((item) => item.id === conversationId ? { ...item, messages: [...item.messages, { role: "assistant", content: message, error: true }], updatedAt: Date.now() } : item))
+      setConversations((current) => current.map((item) => item.id === conversationId ? { ...item, messages: [...item.messages, { role: "assistant", content: message, error: true }], updatedAt: currentTime() } : item))
     } finally {
       setPending(false)
     }
@@ -142,7 +150,7 @@ export function AssistantChat() {
         <nav className="mt-2 space-y-1" aria-label="Recent conversations">
           {conversations.map((conversation) => <button key={conversation.id} type="button" onClick={() => { setActiveId(conversation.id); setError("") }} className={`block w-full truncate rounded-md px-2 py-2 text-left text-[11px] ${activeId === conversation.id ? "bg-primary/10 font-semibold text-primary" : "hover:bg-muted"}`}>{conversation.title}</button>)}
         </nav>
-        <div className="mt-5 border-t pt-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">What I can help with</p><p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">Find available listings, compare item conditions, or get help with buying, selling, payments, and reviews.</p></div>
+        <div className="mt-5 border-t pt-3"><p className="text-[9px] font-semibold uppercase tracking-wide text-muted-foreground">What I can Fhelp with</p><p className="mt-2 text-[10px] leading-relaxed text-muted-foreground">Find available listings, compare item conditions, or get help with buying, selling, payments, and reviews.</p></div>
       </aside>
 
       <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border bg-card">
@@ -152,7 +160,7 @@ export function AssistantChat() {
           {!messages.length ? <div className="space-y-3"><div className="rounded-xl bg-muted/60 p-4"><h2 className="text-lg font-bold text-brand-forest">Find your next good thing.</h2><p className="mt-1 text-xs text-muted-foreground">Tell me what you’re looking for, your budget and your location. I’ll look for matches in Bechedaw’s available listings.</p></div><p className="text-[9px] font-semibold uppercase tracking-wide text-primary">Try asking</p><div className="grid gap-2 sm:grid-cols-3">{suggestions.map((suggestion) => <button key={suggestion.title} type="button" onClick={() => void sendMessage(suggestion.prompt)} disabled={pending} className="rounded-lg border p-3 text-left hover:bg-muted"><span className="block text-[10px] font-semibold">{suggestion.title}</span><span className="mt-1 block text-[9px] text-muted-foreground">{suggestion.prompt}</span></button>)}</div></div> : messages.map((message, index) => <article key={`${index}-${message.role}`} className={message.role === "user" ? "ml-auto max-w-[85%] rounded-xl bg-pale px-3 py-2.5 text-xs" : "space-y-2"}>
             {message.role === "user" ? <><p className="text-[9px] font-semibold uppercase text-primary">You</p>{message.content}</> : <><div className="flex items-center gap-2 text-[10px] font-semibold"><span className="grid size-6 place-items-center rounded-md bg-primary text-primary-foreground"><Bot className="size-3.5" /></span>Bechedaw Assistant</div><p className={`text-xs leading-relaxed ${message.error ? "text-destructive" : ""}`}>{message.content}</p>{message.listings?.map((listing) => <AssistantListingCard key={listing.id} listing={listing} />)}</>}</article>
           )}
-          {pending && <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3 text-[10px] text-muted-foreground"><span className="flex gap-1"><i className="size-1.5 animate-pulse rounded-full bg-primary" /><i className="size-1.5 animate-pulse rounded-full bg-primary [animation-delay:120ms]" /><i className="size-1.5 animate-pulse rounded-full bg-primary [animation-delay:240ms]" /></span>Checking available marketplace listings…</div>}
+          {pending && <div className="flex items-center gap-2 rounded-lg bg-muted/60 p-3 text-[10px] text-muted-foreground"><span className="flex gap-1"><i className="size-1.5 animate-pulse rounded-full bg-primary" /><i className="size-1.5 animate-pulse rounded-full bg-primary animation-delay-120" /><i className="size-1.5 animate-pulse rounded-full bg-primary animation-delay-240" /></span>Checking available marketplace listings…</div>}
           {error && !pending && <Button size="sm" variant="outline" onClick={() => { const lastUser = [...messages].reverse().find((item) => item.role === "user"); if (lastUser) void sendMessage(lastUser.content, true) }}>Try again</Button>}
           <div ref={messagesEnd} />
         </div>

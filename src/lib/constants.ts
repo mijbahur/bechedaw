@@ -25,6 +25,10 @@ export function getDashboardPath(role: Role) {
   return `/dashboard/${role}`
 }
 
+export function getDashboardHref(role: unknown) {
+  return isRole(role) ? getDashboardPath(role) : "/dashboard"
+}
+
 export type MenuItem = {
   label: string
   href: string

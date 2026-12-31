@@ -1,6 +1,6 @@
 "use client"
 
-import { Menu, Search, X } from "lucide-react"
+import { LayoutDashboard, Menu, Search, X } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { BrandLogo } from "@/components/shared/brand-logo"
 import { Button } from "@/components/ui/button"
 import { useSession } from "@/lib/auth-client"
+import { getDashboardHref } from "@/lib/constants"
 
 const links = [
   { label: "Home", href: "/" },
@@ -22,6 +23,7 @@ export function Navbar() {
   const pathname = usePathname()
   const [menuOpen, setMenuOpen] = useState(false)
   const { data: session, isPending } = useSession()
+  const dashboardHref = getDashboardHref(session?.user.role)
 
   return (
     <header className="border-b border-border bg-card">
@@ -68,7 +70,17 @@ export function Navbar() {
           {isPending ? (
             <span aria-hidden="true" className="size-9 animate-pulse rounded-full bg-muted" />
           ) : session?.user ? (
-            <AccountMenu user={session.user} />
+            <>
+              <Link
+                href={dashboardHref}
+                aria-current={pathname.startsWith(dashboardHref) ? "page" : undefined}
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-[12px] font-semibold whitespace-nowrap text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <LayoutDashboard aria-hidden="true" size={14} />
+                Dashboard
+              </Link>
+              <AccountMenu user={session.user} />
+            </>
           ) : (
             <>
               <Link
@@ -150,6 +162,18 @@ export function Navbar() {
               )
             })}
           </div>
+          {!isPending && session?.user && (
+            <div className="mt-4 border-t border-border pt-4">
+              <Link
+                href={dashboardHref}
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              >
+                <LayoutDashboard aria-hidden="true" size={16} />
+                Dashboard
+              </Link>
+            </div>
+          )}
           {!isPending && !session?.user && (
             <div className="mt-4 flex gap-3 border-t border-border pt-4">
               <Link

@@ -204,6 +204,26 @@ function readListingCard(value: unknown): ListingCardData {
   }
 }
 
+export async function getFeaturedListings(): Promise<ListingCardData[]> {
+  const response = await fetch(getApiUrl(`${apiPaths.listings}/featured`), {
+    method: "GET",
+    cache: "no-store",
+  })
+  if (response.status === 404) {
+    const fallback = await getListings({ sort: "newest", page: "1" })
+    return fallback.listings.slice(0, 8)
+  }
+  const result: unknown = await readApiJson(response)
+  if (!response.ok) {
+    throw new Error(readErrorMessage(result, "Could not load featured listings."))
+  }
+  if (!isRecord(result) || !Array.isArray(result.data)) {
+    throw new Error("The featured listings response was not valid.")
+  }
+
+  return result.data.map(readListingCard)
+}
+
 export async function getListings(
   filters: ListingQuery,
 ): Promise<ListingSearchResult> {

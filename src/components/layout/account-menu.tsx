@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { LayoutDashboard, LogOut, UserRound } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { getDashboardPath, isRole } from "@/lib/constants"
+import { getDashboardHref } from "@/lib/constants"
 import { signOut, useSession } from "@/lib/auth-client"
 import { toast } from "sonner"
 
@@ -40,7 +40,7 @@ export function AccountMenu({ user }: { user: AccountUser }) {
   const role = user.role
     ? `${user.role.charAt(0).toUpperCase()}${user.role.slice(1)}`
     : "User"
-  const dashboardHref = isRole(user.role) ? getDashboardPath(user.role) : "/dashboard"
+  const dashboardHref = getDashboardHref(user.role)
 
   async function handleSignOut() {
     setError("")

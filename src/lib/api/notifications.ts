@@ -26,7 +26,8 @@ export async function getNotifications(page = 1): Promise<NotificationsResult> {
   if (!("page" in pagination) || typeof pagination.page !== "number" || !("limit" in pagination) || typeof pagination.limit !== "number" || !("total" in pagination) || typeof pagination.total !== "number" || !("totalPages" in pagination) || typeof pagination.totalPages !== "number") throw new Error("Invalid notifications response.")
   const data = result.data.map((item: unknown): NotificationItem => {
     if (typeof item !== "object" || item === null || !("id" in item) || typeof item.id !== "string" || !("type" in item) || typeof item.type !== "string" || !("title" in item) || typeof item.title !== "string" || !("message" in item) || typeof item.message !== "string" || !("isRead" in item) || typeof item.isRead !== "boolean" || !("createdAt" in item) || typeof item.createdAt !== "string" || ("link" in item && typeof item.link !== "string")) throw new Error("Invalid notification.")
-    return { id: item.id, type: item.type, title: item.title, message: item.message, ...(typeof item.link === "string" ? { link: item.link } : {}), isRead: item.isRead, createdAt: item.createdAt }
+    const link = "link" in item && typeof item.link === "string" ? item.link : undefined
+    return { id: item.id, type: item.type, title: item.title, message: item.message, ...(link ? { link } : {}), isRead: item.isRead, createdAt: item.createdAt }
   })
   return { data, pagination: { page: pagination.page, limit: pagination.limit, total: pagination.total, totalPages: pagination.totalPages }, unreadCount: result.unreadCount }
 }
