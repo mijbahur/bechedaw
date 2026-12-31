@@ -15,7 +15,7 @@ export function DashboardSidebar({
   onNavigate,
 }: {
   role: Role
-  onNavigate?: () => void
+  onNavigate?: (href: string) => void
 }) {
   const pathname = usePathname()
 
@@ -38,7 +38,7 @@ export function DashboardSidebar({
             <Link
               key={href}
               href={href}
-              onClick={onNavigate}
+              onClick={() => onNavigate?.(href)}
               aria-current={isActive ? "page" : undefined}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                 isActive
@@ -55,7 +55,7 @@ export function DashboardSidebar({
 
       <Link
         href="/"
-        onClick={onNavigate}
+        onClick={() => onNavigate?.("/")}
         className="mt-auto flex items-center gap-2 border-t border-border pt-5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
         <ArrowLeft aria-hidden="true" size={16} />

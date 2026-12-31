@@ -7,7 +7,7 @@ export default function Loading() {
       className="mx-auto min-h-[50svh] max-w-7xl px-4 py-8 sm:px-6"
     >
       <p role="status" className="sr-only">
-        Loading page...
+        Loading...
       </p>
       <div
         aria-hidden="true"

@@ -1,6 +1,6 @@
 "use client"
 
-import { Menu } from "lucide-react"
+import { LoaderCircle, Menu } from "lucide-react"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import { AccountMenu } from "@/components/layout/account-menu"
@@ -27,6 +27,17 @@ export default function DashboardLayout({
   const router = useRouter()
   const { data: session, isPending } = useSession()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [navigationFromPath, setNavigationFromPath] = useState<string | null>(
+    null,
+  )
+  const isNavigating = navigationFromPath === pathname
+
+  function handleDashboardNavigate(href: string) {
+    setMenuOpen(false)
+    if (href !== pathname) {
+      setNavigationFromPath(pathname)
+    }
+  }
 
   useEffect(() => {
     if (!isPending && !session) {
@@ -83,7 +94,7 @@ export default function DashboardLayout({
   return (
     <div className="min-h-svh bg-background lg:grid lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-svh border-r border-border bg-card lg:block">
-        <DashboardSidebar role={role} />
+        <DashboardSidebar role={role} onNavigate={handleDashboardNavigate} />
       </aside>
 
       <div className="min-w-0">
@@ -108,7 +119,7 @@ export default function DashboardLayout({
                 </SheetTitle>
                 <DashboardSidebar
                   role={role}
-                  onNavigate={() => setMenuOpen(false)}
+                  onNavigate={handleDashboardNavigate}
                 />
               </SheetContent>
             </Sheet>
@@ -127,6 +138,18 @@ export default function DashboardLayout({
 
         <main className="p-4 sm:p-8">{children}</main>
       </div>
+      {isNavigating && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-0 z-50 grid place-items-center bg-background/65 backdrop-blur-[2px]"
+        >
+          <div className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 text-sm font-medium text-foreground shadow-lg">
+            <LoaderCircle aria-hidden="true" className="size-5 animate-spin text-primary" />
+            Loading...
+          </div>
+        </div>
+      )}
     </div>
   )
 }

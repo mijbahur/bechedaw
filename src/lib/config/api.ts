@@ -22,6 +22,7 @@ export const apiPaths = {
   mySellerApplication: "seller-applications/me",
   sellerApplications: "seller-applications",
   uploadSignature: "uploads/sign",
+  me: "me",
 }
 
 export function getApiUrl(path: string) {

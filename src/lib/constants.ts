@@ -49,6 +49,7 @@ export const dashboardMenus: Record<Role, MenuItem[]> = {
       icon: CreditCard,
     },
     { label: "Reviews", href: "/dashboard/admin/reviews", icon: Star },
+    { label: "Profile", href: "/profile", icon: UserRound },
   ],
   seller: [
     { label: "Overview", href: "/dashboard/seller", icon: LayoutDashboard },
@@ -69,7 +70,7 @@ export const dashboardMenus: Record<Role, MenuItem[]> = {
       href: "/dashboard/user/wishlist",
       icon: Heart,
     },
-    { label: "Profile", href: "/dashboard/profile", icon: UserRound },
+    { label: "Profile", href: "/profile", icon: UserRound },
   ],
   user: [
     { label: "Overview", href: "/dashboard/user", icon: LayoutDashboard },
@@ -85,7 +86,7 @@ export const dashboardMenus: Record<Role, MenuItem[]> = {
       href: "/dashboard/user/become-seller",
       icon: Store,
     },
-    { label: "Profile", href: "/dashboard/profile", icon: UserRound },
+    { label: "Profile", href: "/profile", icon: UserRound },
   ],
 }
 
